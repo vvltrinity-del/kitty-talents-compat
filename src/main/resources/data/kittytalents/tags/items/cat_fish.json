@@ -1,0 +1,85 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "#forge:raw_fishes",
+      "required": false
+    },
+    {
+      "id": "#forge:cooked_fishes",
+      "required": false
+    },
+    {
+      "id": "crabbersdelight:crab",
+      "required": false
+    },
+    {
+      "id": "crabbersdelight:cooked_crab",
+      "required": false
+    },
+    {
+      "id": "crabbersdelight:clawster",
+      "required": false
+    },
+    {
+      "id": "crabbersdelight:cooked_clawster",
+      "required": false
+    },
+    {
+      "id": "crabbersdelight:shrimp",
+      "required": false
+    },
+    {
+      "id": "crabbersdelight:cooked_shrimp",
+      "required": false
+    },
+    {
+      "id": "crabbersdelight:raw_clam_meat",
+      "required": false
+    },
+    {
+      "id": "crabbersdelight:cooked_clam_meat",
+      "required": false
+    },
+    {
+      "id": "crabbersdelight:raw_squid_tentacles",
+      "required": false
+    },
+    {
+      "id": "crabbersdelight:cooked_squid_tentacles",
+      "required": false
+    },
+    {
+      "id": "crabbersdelight:raw_glow_squid_tentacles",
+      "required": false
+    },
+    {
+      "id": "crabbersdelight:cooked_glow_squid_tentacles",
+      "required": false
+    },
+    {
+      "id": "crabbersdelight:tropical_fish_slice",
+      "required": false
+    },
+    {
+      "id": "crabbersdelight:cooked_tropical_fish_slice",
+      "required": false
+    },
+    {
+      "id": "crabbersdelight:pufferfish_slice",
+      "required": false
+    },
+    {
+      "id": "crabbersdelight:cooked_pufferfish_slice",
+      "required": false
+    },
+    {
+      "id": "crabbersdelight:cooked_tropical_fish",
+      "required": false
+    },
+    {
+      "id": "crabbersdelight:crab_legs",
+      "required": false
+    }
+  ]
+}

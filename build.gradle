@@ -120,16 +120,24 @@ repositories {
 dependencies {
     minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
 
-    implementation fg.deobf("blank:kittytalents:4.0.1")
-    implementation fg.deobf("blank:curios:1.20.1")
-    implementation fg.deobf("blank:apotheosis:1.20.1")
-    implementation fg.deobf("blank:placebo:1.20.1")
-    implementation fg.deobf("blank:jade:1.20.1")
-    implementation fg.deobf("blank:lootr:1.20.1")
-    implementation fg.deobf("blank:playerrevive:1.20.1")
-    implementation fg.deobf("blank:sophisticatedcore:1.20.1")
-    implementation fg.deobf("blank:sophisticatedbackpacks:1.20.1")
-    implementation fg.deobf("blank:tacz:1.20.1")
+    // Kitty Talents is required, so it is on the runtime classpath too (dev runs and GameTests load it).
+    implementation fg.deobf("blank:kittytalents:5.1.0")
+
+    // Every other mod is optional: compile against it, but don't load it in dev runs. Each integration checks
+    // ModList.isLoaded before touching its mod, so the dev GameTests run with Kitty Talents alone.
+    compileOnly fg.deobf("blank:curios:1.20.1")
+    compileOnly fg.deobf("blank:apotheosis:1.20.1")
+    compileOnly fg.deobf("blank:placebo:1.20.1")
+    compileOnly fg.deobf("blank:lootr:1.20.1")
+    compileOnly fg.deobf("blank:sophisticatedcore:1.20.1")
+    compileOnly fg.deobf("blank:sophisticatedbackpacks:1.20.1")
+    compileOnly fg.deobf("blank:architectury:1.20.1")
+    compileOnly fg.deobf("blank:ftblibrary:1.20.1")
+    compileOnly fg.deobf("blank:ftbteams:1.20.1")
+    compileOnly fg.deobf("blank:ftbquests:1.20.1")
+    compileOnly fg.deobf("blank:create:1.20.1")
+    compileOnly fg.deobf("blank:gateways:1.20.1")
+    compileOnly fg.deobf("blank:corpse:1.20.1")
 }
 
 // This block of code expands all declared replace properties in the specified resource targets.
