@@ -121,23 +121,39 @@ dependencies {
     minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
 
     // Kitty Talents is required, so it is on the runtime classpath too (dev runs and GameTests load it).
-    implementation fg.deobf("blank:kittytalents:5.1.0")
+    implementation fg.deobf("blank:kittytalents:6.0.0")
 
     // Every other mod is optional: compile against it, but don't load it in dev runs. Each integration checks
     // ModList.isLoaded before touching its mod, so the dev GameTests run with Kitty Talents alone.
     compileOnly fg.deobf("blank:curios:1.20.1")
     compileOnly fg.deobf("blank:apotheosis:1.20.1")
+    compileOnly fg.deobf("blank:apothicattributes:1.20.1")
     compileOnly fg.deobf("blank:placebo:1.20.1")
+    compileOnly fg.deobf("blank:jade:1.20.1")
     compileOnly fg.deobf("blank:lootr:1.20.1")
     compileOnly fg.deobf("blank:sophisticatedcore:1.20.1")
     compileOnly fg.deobf("blank:sophisticatedbackpacks:1.20.1")
     compileOnly fg.deobf("blank:architectury:1.20.1")
     compileOnly fg.deobf("blank:ftblibrary:1.20.1")
     compileOnly fg.deobf("blank:ftbteams:1.20.1")
+    compileOnly fg.deobf("blank:ftbchunks:1.20.1")
     compileOnly fg.deobf("blank:ftbquests:1.20.1")
     compileOnly fg.deobf("blank:create:1.20.1")
     compileOnly fg.deobf("blank:gateways:1.20.1")
     compileOnly fg.deobf("blank:corpse:1.20.1")
+    compileOnly fg.deobf("blank:immersive_aircraft:1.20.1")
+    compileOnly fg.deobf("blank:champions:1.20.1")
+    compileOnly fg.deobf("blank:artifacts:1.20.1")
+    compileOnly fg.deobf("blank:dummmmmmy:1.20.1")
+    compileOnly fg.deobf("blank:tacz:1.20.1")
+    compileOnly fg.deobf("blank:ae2:1.20.1")
+    compileOnly fg.deobf("blank:applied_ammo_box:1.20.1")
+    compileOnly fg.deobf("blank:curios_for_ammo_box:1.20.1")
+    compileOnly fg.deobf("blank:puffish_skills:1.20.1")
+    compileOnly fg.deobf("blank:relics:1.20.1")
+    compileOnly fg.deobf("blank:sophisticatedstorage:1.20.1")
+    compileOnly fg.deobf("blank:irons_spellbooks:1.20.1")
+    compileOnly fg.deobf("blank:ars_nouveau:1.20.1")
 }
 
 // This block of code expands all declared replace properties in the specified resource targets.

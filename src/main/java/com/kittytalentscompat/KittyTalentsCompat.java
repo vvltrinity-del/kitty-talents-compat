@@ -1,59 +1,126 @@
 package com.kittytalentscompat;
 
+import com.kittytalentscompat.command.CompatCommand;
+import com.kittytalentscompat.config.CompatConfig;
+import com.kittytalentscompat.integration.aircraft.ImmersiveAircraftCompat;
+import com.kittytalentscompat.integration.ammobox.AmmoBoxCompat;
 import com.kittytalentscompat.integration.apotheosis.ApotheosisCompat;
+import com.kittytalentscompat.integration.arsnouveau.ArsNouveauCompat;
+import com.kittytalentscompat.integration.artifacts.ArtifactsSlippersCompat;
 import com.kittytalentscompat.integration.backpacks.BackpackCompat;
+import com.kittytalentscompat.integration.bosses.BossSlayerCompat;
+import com.kittytalentscompat.integration.champions.ChampionsCompat;
 import com.kittytalentscompat.integration.corpse.CorpseGuard;
 import com.kittytalentscompat.integration.create.CreateSeatsCompat;
+import com.kittytalentscompat.integration.dummy.TargetDummyCompat;
+import com.kittytalentscompat.integration.ftbchunks.FtbChunksCompat;
 import com.kittytalentscompat.integration.ftbquests.FtbQuestsCompat;
 import com.kittytalentscompat.integration.ftbteams.FtbTeamsCompat;
 import com.kittytalentscompat.integration.gateways.GatewaysCompat;
+import com.kittytalentscompat.integration.irons.IronsSpellsCompat;
 import com.kittytalentscompat.integration.lootr.LootrCompat;
+import com.kittytalentscompat.integration.puffish.PuffishSkillsCompat;
+import com.kittytalentscompat.integration.relics.RelicsCompat;
+import com.kittytalentscompat.integration.storage.SophisticatedStorageCompat;
 import com.kittytalentscompat.integration.teleport.TeleportFollow;
+import com.kittytalentscompat.network.CompatNetwork;
 import net.minecraftforge.fml.ModList;
+import net.minecraftforge.fml.ModLoadingContext;
 import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.config.ModConfig;
 import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.Map;
+
 /**
- * Kitty Talents Compat: each integration turns on only when its mod is installed. Modded cat food is data only (item
- * tags in data/kittytalents/tags/items with optional entries). PlayerRevive support moved into Kitty Talents itself.
+ * Kitty Talents Compat 5.3.0: each integration turns on only when enabled in config and its mod is installed.
+ * Modded cat food is data-only (optional tag entries in data/kittytalents/tags/items).
  */
 @Mod(KittyTalentsCompat.MODID)
 public class KittyTalentsCompat {
     public static final String MODID = "kittytalentscompat";
     public static final Logger LOGGER = LogManager.getLogger();
 
+    private static final Map<String, String> STATUS = Collections.synchronizedMap(new LinkedHashMap<>());
+
     public KittyTalentsCompat() {
+        ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, CompatConfig.SPEC);
+        CompatNetwork.register();
         FMLJavaModLoadingContext.get().getModEventBus().addListener(this::setup);
+    }
+
+    public static Map<String, String> integrationStatuses() {
+        synchronized (STATUS) {
+            return new LinkedHashMap<>(STATUS);
+        }
     }
 
     private void setup(final FMLCommonSetupEvent event) {
         event.enqueueWork(() -> {
-            // No other mod needed.
-            TeleportFollow.init();
-            CorpseGuard.init();
-            LOGGER.info("[KittyTalentsCompat] Teleport follow and corpse guard on");
-            // Lambdas, not method references: a method reference loads its class when it is created, before the mod
-            // check, and loading an integration class without its mod installed fails (NoClassDefFoundError).
-            when("apotheosis", "Apotheosis", () -> ApotheosisCompat.init());
-            when("sophisticatedbackpacks", "Sophisticated Backpacks", () -> BackpackCompat.init());
-            when("lootr", "Lootr", () -> LootrCompat.init());
-            when("ftbteams", "FTB Teams", () -> FtbTeamsCompat.init());
-            when("ftbquests", "FTB Quests", () -> FtbQuestsCompat.init());
-            when("create", "Create", () -> CreateSeatsCompat.init());
-            when("gateways", "Gateways to Eternity", () -> GatewaysCompat.init());
+            CompatCommand.init();
+
+            // Built-in bridges (no other mod required)
+            always("Teleport Follow", CompatConfig.COMMON.enableTeleportFollow.get(), () -> TeleportFollow.init());
+            always("Corpse Guard", CompatConfig.COMMON.enableCorpseGuard.get(), () -> CorpseGuard.init());
+            always("Boss Slayer", CompatConfig.COMMON.enableBossSlayer.get(), () -> BossSlayerCompat.init());
+
+            // Lambdas, NEVER method references: a method reference loads its target class before ModList.isLoaded!
+            when("apotheosis", "Apothecats (Apotheosis)", CompatConfig.COMMON.enableApothecats.get(), () -> ApotheosisCompat.init());
+            when("sophisticatedbackpacks", "Sophisticated Backpacks", CompatConfig.COMMON.enableSophisticatedBackpacks.get(), () -> BackpackCompat.init());
+            when("sophisticatedstorage", "Sophisticated Storage", CompatConfig.COMMON.enableSophisticatedStorage.get(), () -> SophisticatedStorageCompat.init());
+            when("lootr", "Lootr", CompatConfig.COMMON.enableLootr.get(), () -> LootrCompat.init());
+            when("ftbteams", "FTB Teams", CompatConfig.COMMON.enableFtbTeams.get(), () -> FtbTeamsCompat.init());
+            when("ftbchunks", "FTB Chunks", CompatConfig.COMMON.enableFtbChunks.get(), () -> FtbChunksCompat.init());
+            when("ftbquests", "FTB Quests", CompatConfig.COMMON.enableFtbQuests.get(), () -> FtbQuestsCompat.init());
+            when("create", "Create Seats", CompatConfig.COMMON.enableCreateSeats.get(), () -> CreateSeatsCompat.init());
+            when("immersive_aircraft", "Immersive Aircraft", CompatConfig.COMMON.enableImmersiveAircraft.get(), () -> ImmersiveAircraftCompat.init());
+            when("gateways", "Gateways to Eternity", CompatConfig.COMMON.enableGateways.get(), () -> GatewaysCompat.init());
+            when("champions", "Champions", CompatConfig.COMMON.enableChampions.get(), () -> ChampionsCompat.init());
+            when("artifacts", "Artifacts (Kitty Slippers)", CompatConfig.COMMON.enableArtifactsSlippers.get(), () -> ArtifactsSlippersCompat.init());
+            when("dummmmmmy", "Target Dummy", CompatConfig.COMMON.enableTargetDummy.get(), () -> TargetDummyCompat.init());
+            when("puffish_skills", "Puffish's Skills", CompatConfig.COMMON.enablePuffishSkills.get(), () -> PuffishSkillsCompat.init());
+            when("relics", "Relics", CompatConfig.COMMON.enableRelics.get(), () -> RelicsCompat.init());
+            when("tacz", "Ammo Box Resupply (TaCZ / Applied / Curios)", CompatConfig.COMMON.enableAmmoBoxResupply.get(), () -> AmmoBoxCompat.init());
+            when("irons_spellbooks", "Iron's Spells 'n Spellbooks", CompatConfig.COMMON.enableIronsSpellbooks.get(), () -> IronsSpellsCompat.init());
+            when("ars_nouveau", "Ars Nouveau", CompatConfig.COMMON.enableArsNouveau.get(), () -> ArsNouveauCompat.init());
         });
     }
 
-    private static void when(String modId, String name, Runnable init) {
-        if (!ModList.get().isLoaded(modId)) return;
+    private static void always(String name, boolean enabled, Runnable init) {
+        if (!enabled) {
+            STATUS.put(name, "DISABLED");
+            return;
+        }
         try {
             init.run();
+            STATUS.put(name, "ON");
             LOGGER.info("[KittyTalentsCompat] {} integration on", name);
         } catch (LinkageError | RuntimeException e) {
-            // A changed mod API must not take the game down: that one integration stays off.
+            STATUS.put(name, "ERROR");
+            LOGGER.error("[KittyTalentsCompat] {} integration failed to start and is off: {}", name, e.toString());
+        }
+    }
+
+    private static void when(String modId, String name, boolean enabled, Runnable init) {
+        if (!ModList.get().isLoaded(modId)) {
+            STATUS.put(name, "MOD NOT INSTALLED");
+            return;
+        }
+        if (!enabled) {
+            STATUS.put(name, "DISABLED");
+            return;
+        }
+        try {
+            init.run();
+            STATUS.put(name, "ON");
+            LOGGER.info("[KittyTalentsCompat] {} integration on", name);
+        } catch (LinkageError | RuntimeException e) {
+            STATUS.put(name, "ERROR");
             LOGGER.error("[KittyTalentsCompat] {} integration failed to start and is off: {}", name, e.toString());
         }
     }

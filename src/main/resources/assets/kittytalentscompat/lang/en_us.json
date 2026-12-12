@@ -1,4 +1,11 @@
 {
   "message.kittytalentscompat.guarding": "%s of your cats stay to guard the spot where you fell. Come back for your things!",
-  "message.kittytalentscompat.gate_cleared": "Gateway cleared: %s of your cats gained %s XP."
+  "message.kittytalentscompat.gate_cleared": "Gateway cleared: %s of your cats gained %s XP.",
+  "message.kittytalentscompat.apothecat_ascended": "★ %s ascended to %s %s (%s)!",
+  "message.kittytalentscompat.apothecat_born": "★ A %s %s %s kitten was born!",
+  "message.kittytalentscompat.apothecat_reforged_all": "✦ Reforged %s equipped pieces on %s to %s rarity!",
+  "message.kittytalentscompat.nekomata_revive": "✦ %s's Mythic Nekomata spirit defied death!",
+  "message.kittytalentscompat.champion_slain": "★ Tier %s Champion defeated: %s of your cats gained %s XP!",
+  "message.kittytalentscompat.champion_spotted": "⚠ %s spotted a Tier %s Champion (%s) nearby!",
+  "message.kittytalentscompat.boss_slain": "★ %s vanquished: %s of your cats gained %s Boss Slayer XP!"
 }

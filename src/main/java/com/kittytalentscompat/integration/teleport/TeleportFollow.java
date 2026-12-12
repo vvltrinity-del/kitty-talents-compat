@@ -37,6 +37,7 @@ public final class TeleportFollow {
     private static final Map<UUID, Last> LAST = new HashMap<>();
 
     public static void init() {
+        jumpDistance = com.kittytalentscompat.config.CompatConfig.COMMON.teleportJumpDistance.get();
         MinecraftForge.EVENT_BUS.register(TeleportFollow.class);
     }
 

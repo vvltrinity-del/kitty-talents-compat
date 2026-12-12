@@ -1,65 +1,33 @@
 {
   "replace": false,
   "values": [
-    {
-      "id": "crabbersdelight:crab_cakes",
-      "required": false
-    },
-    {
-      "id": "crabbersdelight:seafood_gumbo",
-      "required": false
-    },
-    {
-      "id": "crabbersdelight:clam_chowder",
-      "required": false
-    },
-    {
-      "id": "crabbersdelight:bisque",
-      "required": false
-    },
-    {
-      "id": "crabbersdelight:fish_stick",
-      "required": false
-    },
-    {
-      "id": "crabbersdelight:shrimp_skewer",
-      "required": false
-    },
-    {
-      "id": "crabbersdelight:squid_kebab",
-      "required": false
-    },
-    {
-      "id": "crabbersdelight:squid_kebob",
-      "required": false
-    },
-    {
-      "id": "crabbersdelight:shrimp_fried_rice",
-      "required": false
-    },
-    {
-      "id": "farmersdelight:roasted_mutton_chops",
-      "required": false
-    },
-    {
-      "id": "farmersdelight:chicken_soup",
-      "required": false
-    },
-    {
-      "id": "farmersdelight:beef_stew",
-      "required": false
-    },
-    {
-      "id": "farmersdelight:steak_and_potatoes",
-      "required": false
-    },
-    {
-      "id": "farmersdelight:bacon_and_eggs",
-      "required": false
-    },
-    {
-      "id": "farmersdelight:kelp_roll_slice",
-      "required": false
-    }
+    { "id": "crabbersdelight:crab_cakes", "required": false },
+    { "id": "crabbersdelight:seafood_gumbo", "required": false },
+    { "id": "crabbersdelight:clam_chowder", "required": false },
+    { "id": "crabbersdelight:bisque", "required": false },
+    { "id": "crabbersdelight:fish_stick", "required": false },
+    { "id": "crabbersdelight:shrimp_skewer", "required": false },
+    { "id": "crabbersdelight:squid_kebab", "required": false },
+    { "id": "crabbersdelight:squid_kebob", "required": false },
+    { "id": "crabbersdelight:shrimp_fried_rice", "required": false },
+    { "id": "farmersdelight:roasted_mutton_chops", "required": false },
+    { "id": "farmersdelight:chicken_soup", "required": false },
+    { "id": "farmersdelight:beef_stew", "required": false },
+    { "id": "farmersdelight:steak_and_potatoes", "required": false },
+    { "id": "farmersdelight:bacon_and_eggs", "required": false },
+    { "id": "farmersdelight:kelp_roll_slice", "required": false },
+    { "id": "alexsmobs:kangaroo_burger", "required": false },
+    { "id": "alexscaves:deep_sea_sushi_roll", "required": false },
+    { "id": "alexscaves:primordial_soup", "required": false },
+    { "id": "aquaculturedelight:fish_and_chips", "required": false },
+    { "id": "aquaculturedelight:bass_stew", "required": false },
+    { "id": "aquaculturedelight:fish_chorba", "required": false },
+    { "id": "aquaculturedelight:tuna_spaghetti", "required": false },
+    { "id": "aquaculturedelight:halibut_with_tartar_sauce", "required": false },
+    { "id": "aquaculturedelight:baked_pollock_with_carrots", "required": false },
+    { "id": "aquaculturedelight:poor_fisher_chowder", "required": false },
+    { "id": "aquaculturedelight:unusual_fish_soup", "required": false },
+    { "id": "aquaculturedelight:large_fish_with_vegetables", "required": false },
+    { "id": "aquaculturedelight:turtle_meat_dish", "required": false }
   ]
 }
