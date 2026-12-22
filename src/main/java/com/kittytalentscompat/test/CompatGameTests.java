@@ -5,6 +5,7 @@ import com.kittytalents.entity.CatMode;
 import com.kittytalents.entity.CatVariant;
 import com.kittytalents.entity.TalentedCat;
 import com.kittytalents.registry.ModEntities;
+import com.kittytalents.test.TestPlayer;
 import com.kittytalents.util.CatFoodHelper;
 import com.kittytalentscompat.KittyTalentsCompat;
 import com.kittytalentscompat.integration.apotheosis.ApothecatData;
@@ -25,10 +26,8 @@ import net.minecraft.world.entity.boss.wither.WitherBoss;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.common.util.FakePlayer;
-import net.minecraftforge.common.util.FakePlayerFactory;
-import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.PrefixGameTestTemplate;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 import java.util.Set;
 import java.util.UUID;
@@ -38,8 +37,8 @@ import java.util.UUID;
 @PrefixGameTestTemplate(false)
 public class CompatGameTests {
 
-    private static FakePlayer joinOwner(GameTestHelper h, BlockPos rel) {
-        FakePlayer fp = FakePlayerFactory.get(h.getLevel(), new GameProfile(UUID.randomUUID(), "ktc_owner_" + System.nanoTime() % 100000));
+    private static TestPlayer joinOwner(GameTestHelper h, BlockPos rel) {
+        TestPlayer fp = TestPlayer.create(h.getLevel(), new GameProfile(UUID.randomUUID(), "ktc_owner_" + System.nanoTime() % 100000));
         BlockPos at = h.absolutePos(rel);
         fp.moveTo(at.getX() + 0.5D, at.getY(), at.getZ() + 0.5D);
         h.getLevel().addNewPlayer(fp);
@@ -50,7 +49,7 @@ public class CompatGameTests {
         h.getLevel().removePlayerImmediately(fp, Entity.RemovalReason.DISCARDED);
     }
 
-    private static TalentedCat cat(GameTestHelper h, BlockPos rel, FakePlayer owner, CatMode mode, boolean sitting) {
+    private static TalentedCat cat(GameTestHelper h, BlockPos rel, TestPlayer owner, CatMode mode, boolean sitting) {
         TalentedCat c = h.spawn(ModEntities.TALENTED_CAT.get(), rel);
         c.tame(owner);
         c.setCatMode(mode);
@@ -65,7 +64,7 @@ public class CompatGameTests {
 
     @GameTest(template = "arena", timeoutTicks = 100)
     public static void testTeleportBringsFollowingCats(GameTestHelper h) {
-        FakePlayer owner = joinOwner(h, new BlockPos(3, 2, 3));
+        TestPlayer owner = joinOwner(h, new BlockPos(3, 2, 3));
         TeleportFollow.jumpDistance = 10;
         TalentedCat follower = cat(h, new BlockPos(4, 2, 4), owner, CatMode.FOLLOW, false);
         TalentedCat guard = cat(h, new BlockPos(5, 2, 3), owner, CatMode.GUARD, false);
@@ -90,7 +89,7 @@ public class CompatGameTests {
 
     @GameTest(template = "arena", timeoutTicks = 200)
     public static void testCorpseGuardHoldsTheSpotUntilTheOwnerReturns(GameTestHelper h) {
-        FakePlayer owner = joinOwner(h, new BlockPos(3, 2, 3));
+        TestPlayer owner = joinOwner(h, new BlockPos(3, 2, 3));
         TalentedCat c = cat(h, new BlockPos(4, 2, 4), owner, CatMode.FOLLOW, false);
         BlockPos spotRel = new BlockPos(4, 2, 4);
         CorpseGuard.startGuard(c, h.absolutePos(spotRel), h.getLevel().getGameTime() + 4000);
@@ -114,7 +113,7 @@ public class CompatGameTests {
     @GameTest(template = "empty", timeoutTicks = 20)
     public static void testTeamTrustSyncKeepsHandMadeEntries(GameTestHelper h) {
         TalentedCat c = h.spawn(ModEntities.TALENTED_CAT.get(), new BlockPos(1, 2, 1));
-        c.setTame(true);
+        c.setTame(true, true);
         c.setOwnerUUID(UUID.randomUUID());
         UUID manual = UUID.randomUUID(), mateA = UUID.randomUUID(), mateB = UUID.randomUUID();
         c.addTrustedPlayer(manual, "Manual");
@@ -138,11 +137,20 @@ public class CompatGameTests {
         h.succeed();
     }
 
+    private static ItemStack modded(String id) {
+        return new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.parse(id)));
+    }
+
     @GameTest(template = "empty", timeoutTicks = 20)
     public static void testFoodTagsStillLoad(GameTestHelper h) {
         h.assertTrue(new ItemStack(Items.COD).is(CatFoodHelper.CAT_FISH), "cod is still cat fish");
         h.assertTrue(new ItemStack(Items.CHICKEN).is(CatFoodHelper.CAT_MEAT), "chicken is still cat meat");
         h.assertTrue(new ItemStack(Items.GOLDEN_CARROT).is(CatFoodHelper.CAT_FOOD), "cat food still loads");
+        if (net.neoforged.fml.ModList.get().isLoaded("farmersdelight")) { // -PwithMods; these come in through the c:foods tags
+            h.assertTrue(modded("farmersdelight:salmon_slice").is(CatFoodHelper.CAT_FISH), "salmon slices are cat fish");
+            h.assertTrue(modded("farmersdelight:chicken_cuts").is(CatFoodHelper.CAT_MEAT), "chicken cuts are cat meat");
+            h.assertTrue(modded("farmersdelight:bacon").is(CatFoodHelper.CAT_MEAT), "bacon is cat meat");
+        }
         h.succeed();
     }
 
@@ -188,7 +196,7 @@ public class CompatGameTests {
     /** Boss Slayer: detects major bosses and awards Boss Slayer XP & bond on boss death. */
     @GameTest(template = "empty", timeoutTicks = 40)
     public static void testBossSlayerDetectionAndReward(GameTestHelper h) {
-        FakePlayer owner = joinOwner(h, new BlockPos(2, 2, 2));
+        TestPlayer owner = joinOwner(h, new BlockPos(2, 2, 2));
         TalentedCat c = cat(h, new BlockPos(2, 2, 3), owner, CatMode.FOLLOW, false);
         WitherBoss wither = h.spawn(EntityType.WITHER, new BlockPos(4, 2, 4));
         wither.setNoAi(true);

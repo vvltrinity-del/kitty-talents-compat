@@ -17,12 +17,12 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.chunk.LevelChunk;
-import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.common.capabilities.ForgeCapabilities;
-import net.minecraftforge.eventbus.api.EventPriority;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.items.IItemHandler;
-import net.minecraftforge.items.ItemHandlerHelper;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.items.ItemHandlerHelper;
 import net.p3pp3rf1y.sophisticatedstorage.block.StorageBlockEntity;
 
 import java.util.ArrayList;
@@ -44,7 +44,7 @@ public final class SophisticatedStorageCompat {
     private SophisticatedStorageCompat() {}
 
     public static void init() {
-        MinecraftForge.EVENT_BUS.register(SophisticatedStorageCompat.class);
+        NeoForge.EVENT_BUS.register(SophisticatedStorageCompat.class);
     }
 
     // Runs AFTER BackpackCompat (NORMAL) so worn backpacks get first priority.
@@ -68,7 +68,7 @@ public final class SophisticatedStorageCompat {
         ItemStack remaining = reward.copy();
         for (StorageBlockEntity storage : storages) {
             if (remaining.isEmpty()) break;
-            IItemHandler handler = storage.getCapability(ForgeCapabilities.ITEM_HANDLER).orElse(null);
+            IItemHandler handler = items(storage);
             if (handler == null) continue;
             remaining = ItemHandlerHelper.insertItemStacked(handler, remaining, false);
         }
@@ -93,13 +93,18 @@ public final class SophisticatedStorageCompat {
         event.addGoal(CatGoalBand.NEEDS, new CatStorageSnackGoal(event.getCat()));
     }
 
+    private static IItemHandler items(StorageBlockEntity storage) {
+        Level level = storage.getLevel();
+        return level == null ? null : level.getCapability(Capabilities.ItemHandler.BLOCK, storage.getBlockPos(), storage.getBlockState(), storage, null);
+    }
+
     private static boolean containsMatchingItem(StorageBlockEntity storage, ItemStack sample) {
-        IItemHandler handler = storage.getCapability(ForgeCapabilities.ITEM_HANDLER).orElse(null);
+        IItemHandler handler = items(storage);
         if (handler == null) return false;
         int slots = Math.min(handler.getSlots(), 120);
         for (int i = 0; i < slots; i++) {
             ItemStack s = handler.getStackInSlot(i);
-            if (!s.isEmpty() && ItemStack.isSameItemSameTags(s, sample)) {
+            if (!s.isEmpty() && ItemStack.isSameItemSameComponents(s, sample)) {
                 return true;
             }
         }
@@ -208,7 +213,7 @@ public final class SophisticatedStorageCompat {
 
             BlockEntity be = cat.level().getBlockEntity(targetPos);
             if (be instanceof StorageBlockEntity storage && !storage.isLocked()) {
-                IItemHandler handler = storage.getCapability(ForgeCapabilities.ITEM_HANDLER).orElse(null);
+                IItemHandler handler = items(storage);
                 if (handler != null) {
                     int slot = findEdibleSlot(storage, cat);
                     if (slot >= 0) {
@@ -229,7 +234,7 @@ public final class SophisticatedStorageCompat {
         }
 
         private static int findEdibleSlot(StorageBlockEntity storage, TalentedCat cat) {
-            IItemHandler handler = storage.getCapability(ForgeCapabilities.ITEM_HANDLER).orElse(null);
+            IItemHandler handler = items(storage);
             if (handler == null) return -1;
             int slots = Math.min(handler.getSlots(), 120);
             for (int i = 0; i < slots; i++) {

@@ -6,9 +6,9 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
-import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.event.RegisterCommandsEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.RegisterCommandsEvent;
+import net.neoforged.bus.api.SubscribeEvent;
 
 import java.util.Map;
 
@@ -17,7 +17,7 @@ public final class CompatCommand {
     private CompatCommand() {}
 
     public static void init() {
-        MinecraftForge.EVENT_BUS.register(CompatCommand.class);
+        NeoForge.EVENT_BUS.register(CompatCommand.class);
     }
 
     @SubscribeEvent

@@ -1,6 +1,6 @@
 package com.kittytalentscompat.integration.artifacts;
 
-import artifacts.item.wearable.feet.KittySlippersItem;
+import artifacts.registry.ModItems;
 import com.kittytalents.entity.TalentedCat;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
@@ -10,10 +10,10 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.ModList;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.ModList;
 import top.theillusivec4.curios.api.CuriosApi;
 
 /**
@@ -24,12 +24,12 @@ public final class ArtifactsSlippersCompat {
     private ArtifactsSlippersCompat() {}
 
     public static void init() {
-        MinecraftForge.EVENT_BUS.register(ArtifactsSlippersCompat.class);
+        NeoForge.EVENT_BUS.register(ArtifactsSlippersCompat.class);
     }
 
     @SubscribeEvent
-    public static void onServerTick(TickEvent.ServerTickEvent event) {
-        if (event.phase != TickEvent.Phase.END || event.getServer().getTickCount() % 60 != 0) return;
+    public static void onServerTick(ServerTickEvent.Post event) {
+        if (event.getServer().getTickCount() % 60 != 0) return;
         boolean bondTick = event.getServer().getTickCount() % 600 == 0; // every 30s
         for (ServerLevel level : event.getServer().getAllLevels()) {
             for (ServerPlayer player : level.players()) {
@@ -60,14 +60,13 @@ public final class ArtifactsSlippersCompat {
     }
 
     private static boolean isSlippers(ItemStack stack) {
-        return !stack.isEmpty() && stack.getItem() instanceof KittySlippersItem;
+        return !stack.isEmpty() && stack.is(ModItems.KITTY_SLIPPERS);
     }
 
     private static final class CuriosCheck {
         static boolean hasSlippers(Player player) {
             try {
                 return CuriosApi.getCuriosInventory(player)
-                        .resolve()
                         .map(inv -> inv.findFirstCurio(ArtifactsSlippersCompat::isSlippers).isPresent())
                         .orElse(false);
             } catch (RuntimeException e) {

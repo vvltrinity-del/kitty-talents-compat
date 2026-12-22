@@ -3,9 +3,9 @@ package com.kittytalentscompat.integration.backpacks;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.common.capabilities.ForgeCapabilities;
-import net.minecraftforge.fml.ModList;
-import net.minecraftforge.items.IItemHandler;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.fml.ModList;
+import net.neoforged.neoforge.items.IItemHandler;
 import org.jetbrains.annotations.Nullable;
 import top.theillusivec4.curios.api.CuriosApi;
 
@@ -30,14 +30,14 @@ public final class Backpacks {
     @Nullable
     public static IItemHandler wornInventory(Player player) {
         ItemStack pack = worn(player);
-        return pack.isEmpty() ? null : pack.getCapability(ForgeCapabilities.ITEM_HANDLER).orElse(null);
+        return pack.isEmpty() ? null : pack.getCapability(Capabilities.ItemHandler.ITEM);
     }
 
     /** Curios calls in their own class, only loaded when Curios is installed. */
     private static final class Curios {
         static ItemStack backSlot(Player player) {
             try {
-                var inv = CuriosApi.getCuriosInventory(player).resolve();
+                var inv = CuriosApi.getCuriosInventory(player);
                 if (inv.isPresent()) {
                     var back = inv.get().getStacksHandler("back");
                     if (back.isPresent()) {

@@ -5,10 +5,10 @@ import com.kittytalentscompat.util.CatUtil;
 import net.mehvahdjukaar.dummmmmmy.common.TargetDummyEntity;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.event.entity.living.LivingHurtEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+import net.neoforged.bus.api.SubscribeEvent;
 
 import java.util.Map;
 import java.util.UUID;
@@ -25,13 +25,14 @@ public final class TargetDummyCompat {
     private static final Map<UUID, Long> SPAR_UNTIL = new ConcurrentHashMap<>();
 
     public static void init() {
-        MinecraftForge.EVENT_BUS.register(TargetDummyCompat.class);
+        NeoForge.EVENT_BUS.register(TargetDummyCompat.class);
     }
 
     @SubscribeEvent
-    public static void onDummyHit(LivingHurtEvent event) {
+    public static void onDummyHit(LivingIncomingDamageEvent event) {
         if (!(event.getEntity() instanceof TargetDummyEntity dummy)) return;
         if (!(event.getSource().getEntity() instanceof ServerPlayer owner)) return;
+        if (!com.kittytalents.util.HurtTiming.lands(event)) return; // blocked or still in the hurt cooldown
         ServerLevel level = owner.serverLevel();
         long until = level.getGameTime() + SPAR_TICKS;
         for (TalentedCat cat : CatUtil.ownedCatsNear(level, owner.getUUID(), dummy.position(), 12.0D, CatUtil::canFightFor)) {
@@ -43,8 +44,8 @@ public final class TargetDummyCompat {
     }
 
     @SubscribeEvent
-    public static void onServerTick(TickEvent.ServerTickEvent event) {
-        if (event.phase != TickEvent.Phase.END || SPAR_UNTIL.isEmpty() || event.getServer().getTickCount() % 20 != 0) return;
+    public static void onServerTick(ServerTickEvent.Post event) {
+        if (SPAR_UNTIL.isEmpty() || event.getServer().getTickCount() % 20 != 0) return;
         for (ServerLevel level : event.getServer().getAllLevels()) {
             long now = level.getGameTime();
             SPAR_UNTIL.entrySet().removeIf(entry -> {

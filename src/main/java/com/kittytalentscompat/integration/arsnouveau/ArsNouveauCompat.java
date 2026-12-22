@@ -23,10 +23,10 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.phys.EntityHitResult;
-import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.event.entity.living.LivingDeathEvent;
-import net.minecraftforge.eventbus.api.EventPriority;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.bus.api.SubscribeEvent;
 
 import java.util.List;
 
@@ -42,7 +42,7 @@ public final class ArsNouveauCompat {
     private ArsNouveauCompat() {}
 
     public static void init() {
-        MinecraftForge.EVENT_BUS.register(ArsNouveauCompat.class);
+        NeoForge.EVENT_BUS.register(ArsNouveauCompat.class);
     }
 
     @SubscribeEvent(priority = EventPriority.HIGH)
@@ -104,7 +104,8 @@ public final class ArsNouveauCompat {
                 && owner.level() == victim.level()
                 && owner.distanceToSqr(victim) <= 36.0D * 36.0D) {
             double manaGain = Math.min(35.0D, 15.0D + victim.getMaxHealth() * 0.25D);
-            CapabilityRegistry.getMana(owner).ifPresent(mana -> mana.addMana(manaGain));
+            var mana = CapabilityRegistry.getMana(owner);
+            if (mana != null) mana.addMana(manaGain);
         }
 
         // 2) Feed Source into nearest non-full Source Jar within 12 blocks

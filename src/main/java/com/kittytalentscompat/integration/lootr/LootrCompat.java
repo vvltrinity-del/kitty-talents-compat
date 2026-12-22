@@ -3,11 +3,11 @@ package com.kittytalentscompat.integration.lootr;
 import com.kittytalents.api.CatGoalBand;
 import com.kittytalents.api.event.RegisterCatGoalsEvent;
 import com.kittytalents.entity.TalentedCat;
-import net.minecraftforge.common.MinecraftForge;
+import net.neoforged.neoforge.common.NeoForge;
 
 public class LootrCompat {
     public static void init() {
-        MinecraftForge.EVENT_BUS.addListener(LootrCompat::onRegisterGoals);
+        NeoForge.EVENT_BUS.addListener(LootrCompat::onRegisterGoals);
     }
 
     /**

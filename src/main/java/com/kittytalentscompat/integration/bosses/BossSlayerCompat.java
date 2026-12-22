@@ -15,11 +15,11 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.Enemy;
-import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.event.entity.living.LivingDeathEvent;
-import net.minecraftforge.event.entity.living.LivingHurtEvent;
-import net.minecraftforge.eventbus.api.EventPriority;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
+import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.bus.api.SubscribeEvent;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -38,26 +38,27 @@ import java.util.concurrent.ConcurrentHashMap;
 public final class BossSlayerCompat {
     private BossSlayerCompat() {}
 
-    public static final TagKey<EntityType<?>> FORGE_BOSSES =
-            TagKey.create(Registries.ENTITY_TYPE, new ResourceLocation("forge", "bosses"));
+    public static final TagKey<EntityType<?>> BOSSES =
+            TagKey.create(Registries.ENTITY_TYPE, ResourceLocation.fromNamespaceAndPath("c", "bosses"));
 
     /** Boss UUID -> set of TalentedCat UUIDs that directly landed hits on it. */
     private static final Map<UUID, Set<UUID>> PARTICIPANTS = new ConcurrentHashMap<>();
 
     public static void init() {
-        MinecraftForge.EVENT_BUS.register(BossSlayerCompat.class);
+        NeoForge.EVENT_BUS.register(BossSlayerCompat.class);
     }
 
     public static boolean isMajorBoss(LivingEntity entity) {
         if (entity == null || entity instanceof TalentedCat) return false;
-        if (entity.getType().is(FORGE_BOSSES)) return true;
+        if (entity.getType().is(BOSSES)) return true;
         // Modded bosses from Cataclysm, BOMD, Mowzie's, Mutant Monsters, etc. almost universally forbid dimension change and have high HP.
-        return entity instanceof Enemy && !entity.canChangeDimensions() && entity.getMaxHealth() >= 150.0F;
+        return entity instanceof Enemy && !entity.canChangeDimensions(entity.level(), entity.level()) && entity.getMaxHealth() >= 150.0F;
     }
 
     @SubscribeEvent
-    public static void onHurt(LivingHurtEvent event) {
+    public static void onHurt(LivingIncomingDamageEvent event) {
         if (event.getEntity().level().isClientSide()) return;
+        if (!com.kittytalents.util.HurtTiming.lands(event)) return; // blocked or still in the hurt cooldown
 
         // Track cat participation against a boss
         if (event.getSource().getEntity() instanceof TalentedCat cat && isMajorBoss(event.getEntity())) {

@@ -11,8 +11,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
 import net.minecraft.network.chat.TextColor;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 
 import java.util.Map;
 
@@ -108,9 +108,13 @@ public class ApothecatForgeScreen extends Screen {
         CompatNetwork.sendToServer(new CompatNetwork.ForgeActionPacket(data.catId, action, slot, data.materialStack.copy()));
     }
 
+    /** Drawn first in {@link #render}; 1.21 would draw it again, over the panel, from super.render. */
+    @Override
+    public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float partialTick) {}
+
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
-        renderBackground(g);
+        renderTransparentBackground(g);
 
         // Outer dark-amethyst Apothic frame + rarity-tinted accent border
         int accent = 0xFF000000 | data.materialRarityRgb;

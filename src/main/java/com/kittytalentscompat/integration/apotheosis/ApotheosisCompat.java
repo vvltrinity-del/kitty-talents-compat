@@ -2,11 +2,12 @@ package com.kittytalentscompat.integration.apotheosis;
 
 import com.kittytalents.entity.TalentedCat;
 import com.kittytalentscompat.network.CompatNetwork;
-import dev.shadowsoffire.apotheosis.adventure.affix.AffixHelper;
-import dev.shadowsoffire.apotheosis.adventure.loot.LootCategory;
-import dev.shadowsoffire.apotheosis.adventure.loot.LootController;
-import dev.shadowsoffire.apotheosis.adventure.loot.LootRarity;
-import dev.shadowsoffire.apotheosis.adventure.loot.RarityRegistry;
+import dev.shadowsoffire.apotheosis.affix.AffixHelper;
+import dev.shadowsoffire.apotheosis.loot.LootCategory;
+import dev.shadowsoffire.apotheosis.loot.LootController;
+import dev.shadowsoffire.apotheosis.loot.LootRarity;
+import dev.shadowsoffire.apotheosis.loot.RarityRegistry;
+import dev.shadowsoffire.apotheosis.tiers.GenContext;
 import dev.shadowsoffire.placebo.reload.DynamicHolder;
 import net.minecraft.ChatFormatting;
 import net.minecraft.nbt.CompoundTag;
@@ -19,9 +20,9 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.event.entity.player.PlayerInteractEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+import net.neoforged.bus.api.SubscribeEvent;
 
 /**
  * Apotheosis 5.3 ("Apothecats" + Apothecat Forge Menu):
@@ -40,7 +41,7 @@ public final class ApotheosisCompat {
 
     public static void init() {
         ApothecatEngine.init();
-        MinecraftForge.EVENT_BUS.register(ApotheosisCompat.class);
+        NeoForge.EVENT_BUS.register(ApotheosisCompat.class);
     }
 
     @SubscribeEvent
@@ -98,7 +99,7 @@ public final class ApotheosisCompat {
         if (!consumeMaterials(player, matItem, 1)) return;
         String rarityId = RarityRegistry.INSTANCE.getKey(rarity).toString();
         ApothecatData.Tier tier = ApothecatData.Tier.fromRarityId(rarityId);
-        int rgb = rarity.getColor().getValue();
+        int rgb = rarity.color().getValue();
         String rName = rarity.toComponent().getString();
         ApothecatData.Profile profile = ApothecatData.roll(cat, tier, rgb, rName, null, ApothecatEngine.hasApothicAttrs(), cat.getRandom());
         ApothecatEngine.applyProfile(cat, profile, true);
@@ -123,7 +124,7 @@ public final class ApotheosisCompat {
         ItemStack current = getGearSlot(cat, slot);
         if (!affixable(current)) return;
         if (!consumeMaterials(player, matItem, 1)) return;
-        ItemStack rolled = LootController.createLootItem(current.copy(), rarity, cat.getRandom());
+        ItemStack rolled = LootController.createLootItem(current.copy(), rarity, GenContext.forPlayer(cat.getRandom(), player));
         setGearSlot(cat, slot, rolled);
         cat.syncEquipment();
         cat.playSound(SoundEvents.ENCHANTMENT_TABLE_USE, 0.85F, 1.2F);
@@ -136,7 +137,7 @@ public final class ApotheosisCompat {
             ItemStack current = getGearSlot(cat, slot);
             if (!affixable(current)) continue;
             if (!consumeMaterials(player, matItem, 1)) break;
-            ItemStack rolled = LootController.createLootItem(current.copy(), rarity, cat.getRandom());
+            ItemStack rolled = LootController.createLootItem(current.copy(), rarity, GenContext.forPlayer(cat.getRandom(), player));
             setGearSlot(cat, slot, rolled);
             rolledCount++;
         }
@@ -144,7 +145,7 @@ public final class ApotheosisCompat {
             cat.syncEquipment();
             cat.playSound(SoundEvents.ANVIL_USE, 0.75F, 1.3F);
             cat.playSound(SoundEvents.ENCHANTMENT_TABLE_USE, 0.85F, 1.15F);
-            int rgb = rarity.getColor().getValue();
+            int rgb = rarity.color().getValue();
             player.sendSystemMessage(Component.translatable("message.kittytalentscompat.apothecat_reforged_all",
                     rolledCount, cat.getName().getString(), rarity.toComponent().getString())
                     .withStyle(Style.EMPTY.withColor(TextColor.fromRgb(rgb))));
@@ -169,7 +170,7 @@ public final class ApotheosisCompat {
                 DynamicHolder<LootRarity> r = AffixHelper.getRarity(s);
                 if (r != null && r.isBound()) {
                     gRar[i] = r.get().toComponent().getString();
-                    gRgb[i] = r.get().getColor().getValue();
+                    gRgb[i] = r.get().color().getValue();
                 } else {
                     gRar[i] = "";
                     gRgb[i] = 0x888888;
@@ -182,7 +183,7 @@ public final class ApotheosisCompat {
 
         CompatNetwork.sendToPlayer(player, new CompatNetwork.OpenForgePacket(
                 cat.getId(), cat.getName().getString(), breed, profileTag,
-                new ItemStack(matItem), count, rarity.toComponent().getString(), rarity.getColor().getValue(),
+                new ItemStack(matItem), count, rarity.toComponent().getString(), rarity.color().getValue(),
                 player.getAbilities().instabuild, gear, gRar, gRgb, gAff));
     }
 

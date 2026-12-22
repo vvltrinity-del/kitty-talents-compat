@@ -25,7 +25,7 @@ import java.util.Map;
  */
 @WailaPlugin
 public class CompatJadePlugin implements IWailaPlugin {
-    public static final ResourceLocation APOTHECAT_UID = new ResourceLocation(KittyTalentsCompat.MODID, "apothecat");
+    public static final ResourceLocation APOTHECAT_UID = ResourceLocation.fromNamespaceAndPath(KittyTalentsCompat.MODID, "apothecat");
 
     @Override
     public void register(IWailaCommonRegistration registration) {

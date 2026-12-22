@@ -24,12 +24,12 @@ import com.kittytalentscompat.integration.relics.RelicsCompat;
 import com.kittytalentscompat.integration.storage.SophisticatedStorageCompat;
 import com.kittytalentscompat.integration.teleport.TeleportFollow;
 import com.kittytalentscompat.network.CompatNetwork;
-import net.minecraftforge.fml.ModList;
-import net.minecraftforge.fml.ModLoadingContext;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.config.ModConfig;
-import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
-import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
+import net.neoforged.fml.ModList;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.config.ModConfig;
+import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -39,7 +39,7 @@ import java.util.Map;
 
 /**
  * Kitty Talents Compat 5.3.0: each integration turns on only when enabled in config and its mod is installed.
- * Modded cat food is data-only (optional tag entries in data/kittytalents/tags/items).
+ * Modded cat food is data-only (optional tag entries in data/kittytalents/tags/item).
  */
 @Mod(KittyTalentsCompat.MODID)
 public class KittyTalentsCompat {
@@ -48,10 +48,10 @@ public class KittyTalentsCompat {
 
     private static final Map<String, String> STATUS = Collections.synchronizedMap(new LinkedHashMap<>());
 
-    public KittyTalentsCompat() {
-        ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, CompatConfig.SPEC);
-        CompatNetwork.register();
-        FMLJavaModLoadingContext.get().getModEventBus().addListener(this::setup);
+    public KittyTalentsCompat(IEventBus modBus, ModContainer container) {
+        container.registerConfig(ModConfig.Type.COMMON, CompatConfig.SPEC);
+        modBus.addListener(CompatNetwork::register);
+        modBus.addListener(this::setup);
     }
 
     public static Map<String, String> integrationStatuses() {

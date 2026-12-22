@@ -11,13 +11,12 @@ import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
 import net.minecraft.world.level.chunk.LevelChunk;
-import net.minecraftforge.items.IItemHandler;
-import net.minecraftforge.items.ItemHandlerHelper;
-import noobanidus.mods.lootr.api.LootrAPI;
-import noobanidus.mods.lootr.api.blockentity.ILootBlockEntity;
-import noobanidus.mods.lootr.api.inventory.ILootrInventory;
+import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.items.ItemHandlerHelper;
+import noobanidus.mods.lootr.common.api.LootrAPI;
+import noobanidus.mods.lootr.common.api.data.blockentity.ILootrBlockEntity;
+import noobanidus.mods.lootr.common.api.data.inventory.ILootrInventory;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.EnumSet;
@@ -68,8 +67,8 @@ public class CatLootrGoal extends Goal {
                     BlockPos p = be.getBlockPos();
                     if (Math.abs(p.getX() - at.getX()) > SCAN_H || Math.abs(p.getZ() - at.getZ()) > SCAN_H
                             || Math.abs(p.getY() - at.getY()) > SCAN_V) continue;
-                    if (be instanceof ILootBlockEntity loot && be instanceof RandomizableContainerBlockEntity
-                            && !loot.getOpeners().contains(owner.getUUID())) {
+                    ILootrBlockEntity loot = LootrAPI.resolveBlockEntity(be);
+                    if (loot != null && !loot.getActualOpeners().contains(owner.getUUID())) {
                         double d = p.distSqr(at);
                         if (d < bestD) {
                             bestD = d;
@@ -113,11 +112,11 @@ public class CatLootrGoal extends Goal {
 
     private void lootChest() {
         BlockEntity be = cat.level().getBlockEntity(targetChest);
-        if (!(be instanceof ILootBlockEntity lootBE) || !(be instanceof RandomizableContainerBlockEntity container)) return;
+        ILootrBlockEntity lootBE = be == null ? null : LootrAPI.resolveBlockEntity(be);
+        if (lootBE == null) return;
         IItemHandler backpack = Backpacks.wornInventory(owner);
         if (backpack == null) return;
-        ILootrInventory inv = LootrAPI.getInventory(cat.level(), lootBE.getTileId(), targetChest, owner, container,
-                lootBE::unpackLootTable, lootBE::getTable, lootBE::getSeed);
+        ILootrInventory inv = LootrAPI.getInventory(lootBE, owner);
         if (inv == null) return;
         boolean tookAny = false;
         for (int i = 0; i < inv.getContainerSize(); i++) {
@@ -128,14 +127,15 @@ public class CatLootrGoal extends Goal {
             }
         }
         if (tookAny) cat.playSound(SoundEvents.CHEST_OPEN, 0.5F, 1.5F);
-        lootBE.getOpeners().add(owner.getUUID()); // counts as opened by the owner
+        lootBE.addOpener(owner); // counts as opened by the owner
+        lootBE.performUpdate(owner); // and looks opened to them
         be.setChanged();
     }
 
     private static boolean holds(IItemHandler handler, ItemStack stack) {
         for (int i = 0; i < handler.getSlots(); i++) {
             ItemStack inSlot = handler.getStackInSlot(i);
-            if (!inSlot.isEmpty() && ItemStack.isSameItemSameTags(inSlot, stack)) return true;
+            if (!inSlot.isEmpty() && ItemStack.isSameItemSameComponents(inSlot, stack)) return true;
         }
         return false;
     }

@@ -141,7 +141,7 @@ public final class ApothecatData {
         MOVEMENT_SPEED("movement_speed", "Swift Paws", 0.04F, 0.18F, true, false),
         ARMOR("armor", "Iron Fur", 1.5F, 7.0F, false, false),
         KNOCKBACK_RESIST("knockback_resist", "Steadfast", 0.10F, 0.45F, true, false),
-        // ApothicAttributes-backed (gracefully ignored if attributeslib is absent)
+        // ApothicAttributes-backed (gracefully ignored if apothic_attributes is absent)
         CRIT_CHANCE("crit_chance", "Crit Chance", 0.06F, 0.28F, true, true),
         CRIT_DAMAGE("crit_damage", "Crit Damage", 0.12F, 0.55F, true, true),
         LIFE_STEAL("life_steal", "Life Steal", 0.04F, 0.16F, true, true),

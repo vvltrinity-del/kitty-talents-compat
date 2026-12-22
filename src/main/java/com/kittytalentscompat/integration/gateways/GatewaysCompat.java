@@ -10,8 +10,8 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.bus.api.SubscribeEvent;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -27,7 +27,7 @@ public final class GatewaysCompat {
     static final double MAX_RANGE = 48.0D;
 
     public static void init() {
-        MinecraftForge.EVENT_BUS.register(GatewaysCompat.class);
+        NeoForge.EVENT_BUS.register(GatewaysCompat.class);
     }
 
     @SubscribeEvent

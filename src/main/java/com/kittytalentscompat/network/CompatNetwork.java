@@ -3,58 +3,51 @@ package com.kittytalentscompat.network;
 import com.kittytalentscompat.KittyTalentsCompat;
 import com.kittytalentscompat.integration.apotheosis.ApotheosisCompat;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
+import net.neoforged.neoforge.network.handling.IPayloadContext;
+import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.fml.DistExecutor;
-import net.minecraftforge.fml.ModList;
-import net.minecraftforge.network.NetworkDirection;
-import net.minecraftforge.network.NetworkEvent;
-import net.minecraftforge.network.NetworkRegistry;
-import net.minecraftforge.network.PacketDistributor;
-import net.minecraftforge.network.simple.SimpleChannel;
+import net.neoforged.api.distmarker.Dist;
+import com.kittytalents.util.DistExecutor;
+import net.neoforged.fml.ModList;
+import net.neoforged.neoforge.network.PacketDistributor;
 
-import java.util.function.Supplier;
-
-/** Lightweight Forge network channel for the 5.3 Apothecat Forge Menu. */
+/** Packets for the 5.3 Apothecat Forge Menu. */
 public final class CompatNetwork {
     private CompatNetwork() {}
 
-    private static final String PROTOCOL = "5.3";
-    public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
-            new ResourceLocation(KittyTalentsCompat.MODID, "main"),
-            () -> PROTOCOL, PROTOCOL::equals, PROTOCOL::equals);
+    private static final String PROTOCOL = "6";
 
-    private static boolean registered = false;
-
-    public static void register() {
-        if (registered) return;
-        registered = true;
-        int id = 0;
-        CHANNEL.messageBuilder(OpenForgePacket.class, id++, NetworkDirection.PLAY_TO_CLIENT)
-                .encoder(OpenForgePacket::encode)
-                .decoder(OpenForgePacket::decode)
-                .consumerMainThread(OpenForgePacket::handle)
-                .add();
-        CHANNEL.messageBuilder(ForgeActionPacket.class, id++, NetworkDirection.PLAY_TO_SERVER)
-                .encoder(ForgeActionPacket::encode)
-                .decoder(ForgeActionPacket::decode)
-                .consumerMainThread(ForgeActionPacket::handle)
-                .add();
+    public static void register(RegisterPayloadHandlersEvent event) {
+        PayloadRegistrar registrar = event.registrar(PROTOCOL);
+        registrar.playToClient(OpenForgePacket.TYPE, StreamCodec.of((buf, p) -> OpenForgePacket.encode(p, buf), OpenForgePacket::decode), OpenForgePacket::handle);
+        registrar.playToServer(ForgeActionPacket.TYPE, StreamCodec.of((buf, p) -> ForgeActionPacket.encode(p, buf), ForgeActionPacket::decode), ForgeActionPacket::handle);
     }
 
-    public static void sendToPlayer(ServerPlayer player, Object packet) {
-        CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), packet);
+    private static <T extends CustomPacketPayload> CustomPacketPayload.Type<T> type(String name) {
+        return new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(KittyTalentsCompat.MODID, name));
     }
 
-    public static void sendToServer(Object packet) {
-        CHANNEL.sendToServer(packet);
+    public static void sendToPlayer(ServerPlayer player, CustomPacketPayload packet) {
+        PacketDistributor.sendToPlayer(player, packet);
+    }
+
+    public static void sendToServer(CustomPacketPayload packet) {
+        PacketDistributor.sendToServer(packet);
     }
 
     /** S2C: Opens (or refreshes) the Kitty Talents Apothecat Forge Menu with live server state. */
-    public static final class OpenForgePacket {
+    public static final class OpenForgePacket implements CustomPacketPayload {
+        public static final Type<OpenForgePacket> TYPE = CompatNetwork.type("open_forge");
+
+        @Override
+        public Type<OpenForgePacket> type() { return TYPE; }
+
         public final int catId;
         public final String catName;
         public final String breedName;
@@ -87,30 +80,30 @@ public final class CompatNetwork {
             this.gearAffixable = gearAffixable;
         }
 
-        public static void encode(OpenForgePacket pkt, FriendlyByteBuf buf) {
+        public static void encode(OpenForgePacket pkt, RegistryFriendlyByteBuf buf) {
             buf.writeVarInt(pkt.catId);
             buf.writeUtf(pkt.catName);
             buf.writeUtf(pkt.breedName);
             buf.writeNbt(pkt.apothecatTag);
-            buf.writeItem(pkt.materialStack);
+            ItemStack.OPTIONAL_STREAM_CODEC.encode(buf, pkt.materialStack);
             buf.writeVarInt(pkt.materialCount);
             buf.writeUtf(pkt.materialRarityName);
             buf.writeInt(pkt.materialRarityRgb);
             buf.writeBoolean(pkt.creative);
             for (int i = 0; i < 6; i++) {
-                buf.writeItem(pkt.gear[i]);
+                ItemStack.OPTIONAL_STREAM_CODEC.encode(buf, pkt.gear[i]);
                 buf.writeUtf(pkt.gearRarity[i]);
                 buf.writeInt(pkt.gearRarityRgb[i]);
                 buf.writeBoolean(pkt.gearAffixable[i]);
             }
         }
 
-        public static OpenForgePacket decode(FriendlyByteBuf buf) {
+        public static OpenForgePacket decode(RegistryFriendlyByteBuf buf) {
             int catId = buf.readVarInt();
             String catName = buf.readUtf();
             String breedName = buf.readUtf();
             CompoundTag tag = buf.readNbt();
-            ItemStack mat = buf.readItem();
+            ItemStack mat = ItemStack.OPTIONAL_STREAM_CODEC.decode(buf);
             int count = buf.readVarInt();
             String rName = buf.readUtf();
             int rRgb = buf.readInt();
@@ -120,7 +113,7 @@ public final class CompatNetwork {
             int[] gRgb = new int[6];
             boolean[] gAff = new boolean[6];
             for (int i = 0; i < 6; i++) {
-                gear[i] = buf.readItem();
+                gear[i] = ItemStack.OPTIONAL_STREAM_CODEC.decode(buf);
                 gRar[i] = buf.readUtf();
                 gRgb[i] = buf.readInt();
                 gAff[i] = buf.readBoolean();
@@ -128,15 +121,19 @@ public final class CompatNetwork {
             return new OpenForgePacket(catId, catName, breedName, tag, mat, count, rName, rRgb, creative, gear, gRar, gRgb, gAff);
         }
 
-        public static void handle(OpenForgePacket pkt, Supplier<NetworkEvent.Context> ctx) {
-            ctx.get().setPacketHandled(true);
+        public static void handle(OpenForgePacket pkt, IPayloadContext ctx) {
             DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () ->
                     com.kittytalentscompat.client.ApothecatForgeScreen.openOrRefresh(pkt));
         }
     }
 
     /** C2S: Player clicked an Ascend / Reforge Slot / Reforge All button inside the Apothecat Forge Menu. */
-    public static final class ForgeActionPacket {
+    public static final class ForgeActionPacket implements CustomPacketPayload {
+        public static final Type<ForgeActionPacket> TYPE = CompatNetwork.type("forge_action");
+
+        @Override
+        public Type<ForgeActionPacket> type() { return TYPE; }
+
         public static final int ACTION_ASCEND_CAT = 0;
         public static final int ACTION_REFORGE_ALL = 1;
         public static final int ACTION_REFORGE_SLOT = 2;
@@ -153,21 +150,19 @@ public final class CompatNetwork {
             this.materialTemplate = materialTemplate;
         }
 
-        public static void encode(ForgeActionPacket pkt, FriendlyByteBuf buf) {
+        public static void encode(ForgeActionPacket pkt, RegistryFriendlyByteBuf buf) {
             buf.writeVarInt(pkt.catId);
             buf.writeByte(pkt.action);
             buf.writeByte(pkt.slotIndex);
-            buf.writeItem(pkt.materialTemplate);
+            ItemStack.OPTIONAL_STREAM_CODEC.encode(buf, pkt.materialTemplate);
         }
 
-        public static ForgeActionPacket decode(FriendlyByteBuf buf) {
-            return new ForgeActionPacket(buf.readVarInt(), buf.readByte(), buf.readByte(), buf.readItem());
+        public static ForgeActionPacket decode(RegistryFriendlyByteBuf buf) {
+            return new ForgeActionPacket(buf.readVarInt(), buf.readByte(), buf.readByte(), ItemStack.OPTIONAL_STREAM_CODEC.decode(buf));
         }
 
-        public static void handle(ForgeActionPacket pkt, Supplier<NetworkEvent.Context> ctx) {
-            ctx.get().setPacketHandled(true);
-            ServerPlayer player = ctx.get().getSender();
-            if (player == null || !ModList.get().isLoaded("apotheosis")) return;
+        public static void handle(ForgeActionPacket pkt, IPayloadContext ctx) {
+            if (!(ctx.player() instanceof ServerPlayer player) || !ModList.get().isLoaded("apotheosis")) return;
             try {
                 ApotheosisCompat.handleForgeAction(player, pkt);
             } catch (LinkageError | RuntimeException e) {

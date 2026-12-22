@@ -10,10 +10,10 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.event.entity.living.LivingAttackEvent;
-import net.minecraftforge.event.level.ExplosionEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+import net.neoforged.neoforge.event.level.ExplosionEvent;
+import net.neoforged.bus.api.SubscribeEvent;
 
 import java.util.UUID;
 
@@ -29,7 +29,7 @@ public final class FtbChunksCompat {
     private FtbChunksCompat() {}
 
     public static void init() {
-        MinecraftForge.EVENT_BUS.register(FtbChunksCompat.class);
+        NeoForge.EVENT_BUS.register(FtbChunksCompat.class);
     }
 
     private static boolean ready() {
@@ -61,7 +61,7 @@ public final class FtbChunksCompat {
     }
 
     @SubscribeEvent
-    public static void onAttack(LivingAttackEvent event) {
+    public static void onAttack(LivingIncomingDamageEvent event) {
         if (event.getEntity().level().isClientSide || !ready()) return;
         if (!(event.getSource().getEntity() instanceof TalentedCat cat) || cat.getOwnerUUID() == null) return;
         LivingEntity victim = event.getEntity();

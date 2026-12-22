@@ -1,7 +1,7 @@
 # Kitty Talents Compat
 
 An add-on for [Kitty Talents](https://github.com/vvltrinity-del/kitty-talents) that teaches your cats to work with other
-popular mods. Minecraft 1.20.1, Forge 47. Every integration turns on automatically when its mod is installed and can be toggled in `config/kittytalentscompat-common.toml` (check active bridges in-game with `/ktcompat status`).
+popular mods. Minecraft 1.21.1, NeoForge 21.1. Every integration turns on automatically when its mod is installed and can be toggled in `config/kittytalentscompat-common.toml` (check active bridges in-game with `/ktcompat status`).
 
 | With | Your cats |
 |---|---|
@@ -16,7 +16,7 @@ popular mods. Minecraft 1.20.1, Forge 47. Every integration turns on automatical
 | **Immersive Aircraft** | Following cats hop into free passenger seats on planes and airships and disembark with you |
 | **Create** | Following cats take free seats on trains, moving contraptions, and seat blocks |
 | **Champions** | Tier-scaled bonus XP & bond on Champion kills; Captains & Whisker Radar cats alert you to nearby Tier 2+ Champions |
-| **Modded & Vanilla Bosses** | Bonus Boss Slayer XP & bond (`#forge:bosses`, Cataclysm, BOMD, Mowzie's Mobs, Alex's Caves, Mutant Monsters, Wither, Dragon) plus boss-slam resilience |
+| **Modded & Vanilla Bosses** | Bonus Boss Slayer XP & bond (`#c:bosses`, Cataclysm, BOMD, Mowzie's Mobs, Alex's Caves, Mutant Monsters, Wither, Dragon) plus boss-slam resilience |
 | **Gateways to Eternity** | Attack wave mobs and earn XP & bond on gate clear |
 | **Artifacts (Kitty Slippers)** | Wearing Kitty Slippers grants nearby owned cats constant cozy Regeneration, combat-only Swiftness I, hearts, and bonus bond |
 | **Target Dummy (`MmmMmmMmmMmm`)** | Hitting a Target Dummy lets nearby battle-ready cats spar on it for 8 seconds for DPS testing |
@@ -24,16 +24,17 @@ popular mods. Minecraft 1.20.1, Forge 47. Every integration turns on automatical
 | **FTB Quests** | Cat kills count toward your kill tasks |
 | **Lootr + Sophisticated Backpacks** | Following cats loot your share of nearby Lootr chests matching items in your backpack |
 | **Any Teleport / Death (incl. Corpse)** | Following cats come along on long same-dimension teleports and guard your death spot/corpse until you return |
-| **Modded Cat Food** | Optional tags for Farmer's Delight, Crabber's Delight, Aquaculture Delight, Alex's Mobs, Alex's Caves, Cataclysm, and `forge:raw_fishes`/`forge:cooked_fishes` |
+| **Modded Cat Food** | Optional tags for Farmer's Delight, Crabber's Delight, Aquaculture Delight, Alex's Mobs, Alex's Caves, Cataclysm, and `c:foods/raw_fish`/`c:foods/cooked_fish` |
 
 ## Install
-Requires **Kitty Talents 6.0.0** or newer. Put the jar in `mods` on the server and on every client.
+Requires **Kitty Talents 6.1.1 for Minecraft 1.21.1** or newer. Put the jar in `mods` on the server and on every client.
 
 ## Build
-1. Put the compile-time jars listed in [libs/README.md](libs/README.md) into `libs/`.
-2. With Java 17: `./gradlew build` (Windows: `gradlew.bat build`).
-3. The mod jar is `build/libs/kittytalentscompat-6.0.0.jar`.
-4. GameTests: `./gradlew runGameTestServer`, look for `All N required tests passed :)`.
+1. Build Kitty Talents (branch `mc-1.21.1`) and copy its jar into `libs/`, see [libs/README.md](libs/README.md).
+2. With Java 21: `./gradlew build`. The other mods it compiles against download from Modrinth's and FTB's Maven.
+3. The mod jar lands in `build/libs/`.
+4. GameTests: `./gradlew runGameTestServer`, look for `All N required tests passed :)`. Add `-PwithMods` to load every
+   integration mod too, or `-PwithMods=create,lootr` for some of them.
 
 ## License
 [MIT](LICENSE). *This mod was created with AI.*

@@ -13,13 +13,12 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
-import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.event.entity.living.LivingDeathEvent;
-import net.minecraftforge.eventbus.api.EventPriority;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import top.theillusivec4.champions.common.capability.ChampionCapability;
-import top.theillusivec4.champions.common.rank.Rank;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.bus.api.SubscribeEvent;
+import top.theillusivec4.champions.api.ChampionsApi;
 
 import java.util.Collections;
 import java.util.HashMap;
@@ -41,15 +40,11 @@ public final class ChampionsCompat {
     private static final Set<UUID> ALERTED = Collections.newSetFromMap(new ConcurrentHashMap<>());
 
     public static void init() {
-        MinecraftForge.EVENT_BUS.register(ChampionsCompat.class);
+        NeoForge.EVENT_BUS.register(ChampionsCompat.class);
     }
 
     private static int championTier(LivingEntity entity) {
-        return ChampionCapability.getCapability(entity)
-                .resolve()
-                .flatMap(c -> c.getServer().getRank())
-                .map(Rank::getTier)
-                .orElse(0);
+        return ChampionsApi.get().getChampion(entity).map(c -> c.tier().level()).orElse(0);
     }
 
     @SubscribeEvent(priority = EventPriority.LOW)
@@ -86,8 +81,8 @@ public final class ChampionsCompat {
     }
 
     @SubscribeEvent
-    public static void onServerTick(TickEvent.ServerTickEvent event) {
-        if (event.phase != TickEvent.Phase.END || event.getServer().getTickCount() % 40 != 0) return;
+    public static void onServerTick(ServerTickEvent.Post event) {
+        if (event.getServer().getTickCount() % 40 != 0) return;
         if (ALERTED.size() > 512) ALERTED.clear();
         for (ServerLevel level : event.getServer().getAllLevels()) {
             for (ServerPlayer player : level.players()) {

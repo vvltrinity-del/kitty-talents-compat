@@ -1,44 +1,41 @@
 package com.kittytalentscompat.integration.apotheosis;
 
 import com.kittytalents.entity.TalentedCat;
-import dev.shadowsoffire.attributeslib.api.ALObjects;
+import dev.shadowsoffire.apothic_attributes.api.ALObjects;
+import net.minecraft.core.Holder;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 
-import java.util.UUID;
 
 /**
- * Isolated ApothicAttributes modifier hook. Only class-loaded when {@code attributeslib} is installed.
+ * Isolated ApothicAttributes modifier hook. Only class-loaded when {@code apothic_attributes} is installed.
  */
 final class ApothicAttributeHook {
     private ApothicAttributeHook() {}
 
-    private static final UUID UUID_CRIT_CHANCE = UUID.fromString("a701e410-5301-4c21-9001-000000000001");
-    private static final UUID UUID_CRIT_DAMAGE = UUID.fromString("a701e410-5301-4c21-9001-000000000002");
-    private static final UUID UUID_LIFE_STEAL = UUID.fromString("a701e410-5301-4c21-9001-000000000003");
-    private static final UUID UUID_ARMOR_PIERCE = UUID.fromString("a701e410-5301-4c21-9001-000000000004");
-    private static final UUID UUID_DODGE_CHANCE = UUID.fromString("a701e410-5301-4c21-9001-000000000005");
 
     static void apply(TalentedCat cat, ApothecatData.Profile profile) {
-        set(cat, ALObjects.Attributes.CRIT_CHANCE.get(), UUID_CRIT_CHANCE, "Apothecat Crit Chance",
-                profile.get(ApothecatData.Affix.CRIT_CHANCE), AttributeModifier.Operation.ADDITION);
-        set(cat, ALObjects.Attributes.CRIT_DAMAGE.get(), UUID_CRIT_DAMAGE, "Apothecat Crit Damage",
-                profile.get(ApothecatData.Affix.CRIT_DAMAGE), AttributeModifier.Operation.ADDITION);
-        set(cat, ALObjects.Attributes.LIFE_STEAL.get(), UUID_LIFE_STEAL, "Apothecat Life Steal",
-                profile.get(ApothecatData.Affix.LIFE_STEAL), AttributeModifier.Operation.ADDITION);
-        set(cat, ALObjects.Attributes.ARMOR_PIERCE.get(), UUID_ARMOR_PIERCE, "Apothecat Armor Pierce",
-                profile.get(ApothecatData.Affix.ARMOR_PIERCE), AttributeModifier.Operation.ADDITION);
-        set(cat, ALObjects.Attributes.DODGE_CHANCE.get(), UUID_DODGE_CHANCE, "Apothecat Evasion",
-                profile.get(ApothecatData.Affix.DODGE_CHANCE), AttributeModifier.Operation.ADDITION);
+        set(cat, ALObjects.Attributes.CRIT_CHANCE, "crit_chance",
+                profile.get(ApothecatData.Affix.CRIT_CHANCE), AttributeModifier.Operation.ADD_VALUE);
+        set(cat, ALObjects.Attributes.CRIT_DAMAGE, "crit_damage",
+                profile.get(ApothecatData.Affix.CRIT_DAMAGE), AttributeModifier.Operation.ADD_VALUE);
+        set(cat, ALObjects.Attributes.LIFE_STEAL, "life_steal",
+                profile.get(ApothecatData.Affix.LIFE_STEAL), AttributeModifier.Operation.ADD_VALUE);
+        set(cat, ALObjects.Attributes.ARMOR_PIERCE, "armor_pierce",
+                profile.get(ApothecatData.Affix.ARMOR_PIERCE), AttributeModifier.Operation.ADD_VALUE);
+        set(cat, ALObjects.Attributes.DODGE_CHANCE, "dodge_chance",
+                profile.get(ApothecatData.Affix.DODGE_CHANCE), AttributeModifier.Operation.ADD_VALUE);
     }
 
-    private static void set(TalentedCat cat, Attribute attr, UUID id, String name, float value, AttributeModifier.Operation op) {
+    private static void set(TalentedCat cat, Holder<Attribute> attr, String affix, float value, AttributeModifier.Operation op) {
         AttributeInstance inst = cat.getAttribute(attr);
         if (inst == null) return;
+        ResourceLocation id = ResourceLocation.fromNamespaceAndPath(com.kittytalentscompat.KittyTalentsCompat.MODID, "apothecat_" + affix);
         inst.removeModifier(id);
         if (value > 0.0001F) {
-            inst.addTransientModifier(new AttributeModifier(id, name, value, op));
+            inst.addTransientModifier(new AttributeModifier(id, value, op));
         }
     }
 }

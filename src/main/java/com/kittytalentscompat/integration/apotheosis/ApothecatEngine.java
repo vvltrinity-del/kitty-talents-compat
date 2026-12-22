@@ -23,16 +23,19 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.event.entity.EntityJoinLevelEvent;
-import net.minecraftforge.event.entity.living.BabyEntitySpawnEvent;
-import net.minecraftforge.event.entity.living.LivingDeathEvent;
-import net.minecraftforge.event.entity.living.LivingHurtEvent;
-import net.minecraftforge.eventbus.api.EventPriority;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.ModList;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
+import net.neoforged.neoforge.event.entity.living.BabyEntitySpawnEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
+import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.ModList;
 import org.joml.Vector3f;
+
+import net.minecraft.core.Holder;
+import net.minecraft.resources.ResourceLocation;
 
 import java.util.Map;
 import java.util.UUID;
@@ -46,11 +49,11 @@ import java.util.concurrent.ConcurrentHashMap;
 public final class ApothecatEngine {
     private ApothecatEngine() {}
 
-    private static final UUID UUID_HEALTH = UUID.fromString("a701e410-5301-4c20-8001-000000000001");
-    private static final UUID UUID_DAMAGE = UUID.fromString("a701e410-5301-4c20-8001-000000000002");
-    private static final UUID UUID_SPEED  = UUID.fromString("a701e410-5301-4c20-8001-000000000003");
-    private static final UUID UUID_ARMOR  = UUID.fromString("a701e410-5301-4c20-8001-000000000004");
-    private static final UUID UUID_KB     = UUID.fromString("a701e410-5301-4c20-8001-000000000005");
+    private static final ResourceLocation ID_HEALTH = id("health");
+    private static final ResourceLocation ID_DAMAGE = id("damage");
+    private static final ResourceLocation ID_SPEED = id("speed");
+    private static final ResourceLocation ID_ARMOR = id("armor");
+    private static final ResourceLocation ID_KB = id("kb");
 
     private static final long CHEAT_DEATH_CD = 2400L; // 2 minutes
     private static final Map<UUID, Integer> HIT_COUNTER = new ConcurrentHashMap<>();
@@ -61,7 +64,7 @@ public final class ApothecatEngine {
     public static void init() {
         if (initialized) return;
         initialized = true;
-        MinecraftForge.EVENT_BUS.register(ApothecatEngine.class);
+        NeoForge.EVENT_BUS.register(ApothecatEngine.class);
     }
 
     /** Saves profile, applies all attributes + nameplate, and plays rarity sparkles. */
@@ -75,17 +78,17 @@ public final class ApothecatEngine {
     }
 
     public static void applyAttributes(TalentedCat cat, ApothecatData.Profile profile) {
-        setMod(cat, Attributes.MAX_HEALTH, UUID_HEALTH, "Apothecat Vitality",
-                profile.get(ApothecatData.Affix.MAX_HEALTH), AttributeModifier.Operation.ADDITION);
-        setMod(cat, Attributes.ATTACK_DAMAGE, UUID_DAMAGE, "Apothecat Ferocity",
-                profile.get(ApothecatData.Affix.ATTACK_DAMAGE), AttributeModifier.Operation.ADDITION);
-        setMod(cat, Attributes.MOVEMENT_SPEED, UUID_SPEED, "Apothecat Swift Paws",
-                profile.get(ApothecatData.Affix.MOVEMENT_SPEED), AttributeModifier.Operation.MULTIPLY_BASE);
-        setMod(cat, Attributes.ARMOR, UUID_ARMOR, "Apothecat Iron Fur",
-                profile.get(ApothecatData.Affix.ARMOR), AttributeModifier.Operation.ADDITION);
-        setMod(cat, Attributes.KNOCKBACK_RESISTANCE, UUID_KB, "Apothecat Steadfast",
-                profile.get(ApothecatData.Affix.KNOCKBACK_RESIST), AttributeModifier.Operation.ADDITION);
-        if (ModList.get().isLoaded("attributeslib")) {
+        setMod(cat, Attributes.MAX_HEALTH, ID_HEALTH,
+                profile.get(ApothecatData.Affix.MAX_HEALTH), AttributeModifier.Operation.ADD_VALUE);
+        setMod(cat, Attributes.ATTACK_DAMAGE, ID_DAMAGE,
+                profile.get(ApothecatData.Affix.ATTACK_DAMAGE), AttributeModifier.Operation.ADD_VALUE);
+        setMod(cat, Attributes.MOVEMENT_SPEED, ID_SPEED,
+                profile.get(ApothecatData.Affix.MOVEMENT_SPEED), AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
+        setMod(cat, Attributes.ARMOR, ID_ARMOR,
+                profile.get(ApothecatData.Affix.ARMOR), AttributeModifier.Operation.ADD_VALUE);
+        setMod(cat, Attributes.KNOCKBACK_RESISTANCE, ID_KB,
+                profile.get(ApothecatData.Affix.KNOCKBACK_RESIST), AttributeModifier.Operation.ADD_VALUE);
+        if (ModList.get().isLoaded("apothic_attributes")) {
             try {
                 ApothicAttributeHook.apply(cat, profile);
             } catch (LinkageError | RuntimeException ignored) {}
@@ -95,17 +98,21 @@ public final class ApothecatEngine {
         }
     }
 
-    private static void setMod(TalentedCat cat, Attribute attr, UUID id, String name, float value, AttributeModifier.Operation op) {
+    private static ResourceLocation id(String affix) {
+        return ResourceLocation.fromNamespaceAndPath(com.kittytalentscompat.KittyTalentsCompat.MODID, "apothecat_" + affix);
+    }
+
+    private static void setMod(TalentedCat cat, Holder<Attribute> attr, ResourceLocation id, float value, AttributeModifier.Operation op) {
         AttributeInstance inst = cat.getAttribute(attr);
         if (inst == null) return;
         inst.removeModifier(id);
         if (value > 0.0001F) {
-            inst.addTransientModifier(new AttributeModifier(id, name, value, op));
+            inst.addTransientModifier(new AttributeModifier(id, value, op));
         }
     }
 
     public static boolean hasApothicAttrs() {
-        return ModList.get().isLoaded("attributeslib");
+        return ModList.get().isLoaded("apothic_attributes");
     }
 
     @SubscribeEvent
@@ -146,8 +153,9 @@ public final class ApothecatEngine {
     }
 
     @SubscribeEvent
-    public static void onLivingHurt(LivingHurtEvent event) {
+    public static void onLivingHurt(LivingIncomingDamageEvent event) {
         if (event.getEntity().level().isClientSide()) return;
+        if (!com.kittytalents.util.HurtTiming.lands(event)) return; // blocked or still in the hurt cooldown
 
         // 1. Outgoing attacks by an Apothecat
         if (event.getSource().getEntity() instanceof TalentedCat cat) {
@@ -298,8 +306,8 @@ public final class ApothecatEngine {
 
     /** Subtle ambient rarity particles on Rare/Epic/Mythic cats once per second (never sets entity Glowing, preserving 5.3 Captains). */
     @SubscribeEvent
-    public static void onServerTick(TickEvent.ServerTickEvent event) {
-        if (event.phase != TickEvent.Phase.END || event.getServer().getTickCount() % 20 != 0) return;
+    public static void onServerTick(ServerTickEvent.Post event) {
+        if (event.getServer().getTickCount() % 20 != 0) return;
         for (ServerLevel level : event.getServer().getAllLevels()) {
             for (ServerPlayer player : level.players()) {
                 for (TalentedCat cat : level.getEntitiesOfClass(TalentedCat.class, player.getBoundingBox().inflate(24.0D), ApothecatData::isApothic)) {

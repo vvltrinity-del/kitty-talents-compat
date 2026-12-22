@@ -3,17 +3,17 @@ package com.kittytalentscompat.integration.backpacks;
 import com.kittytalents.api.event.CatRewardEvent;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.items.IItemHandler;
-import net.minecraftforge.items.ItemHandlerHelper;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.items.ItemHandlerHelper;
 
 /** Sophisticated Backpacks: a Mouser's morning gift goes into the owner's worn backpack; what doesn't fit drops as usual. */
 public final class BackpackCompat {
     private BackpackCompat() {}
 
     public static void init() {
-        MinecraftForge.EVENT_BUS.register(BackpackCompat.class);
+        NeoForge.EVENT_BUS.register(BackpackCompat.class);
     }
 
     @SubscribeEvent

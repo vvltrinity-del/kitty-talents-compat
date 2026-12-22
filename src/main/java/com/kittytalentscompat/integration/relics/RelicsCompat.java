@@ -3,7 +3,7 @@ package com.kittytalentscompat.integration.relics;
 import com.kittytalents.entity.TalentedCat;
 import com.kittytalents.talent.Talents;
 import com.kittytalentscompat.config.CompatConfig;
-import it.hurts.sskirillss.relics.items.relics.base.IRelicItem;
+import it.hurts.sskirillss.relics.api.relics.IRelicItem;
 import it.hurts.sskirillss.relics.utils.EntityUtils;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
@@ -11,10 +11,10 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.event.entity.living.LivingDeathEvent;
-import net.minecraftforge.eventbus.api.EventPriority;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.bus.api.SubscribeEvent;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -28,7 +28,7 @@ public final class RelicsCompat {
     private RelicsCompat() {}
 
     public static void init() {
-        MinecraftForge.EVENT_BUS.register(RelicsCompat.class);
+        NeoForge.EVENT_BUS.register(RelicsCompat.class);
     }
 
     @SubscribeEvent(priority = EventPriority.LOW)
@@ -48,7 +48,7 @@ public final class RelicsCompat {
 
         // Prioritize the lowest-level equipped Relic so newly equipped Relics catch up naturally.
         candidates.sort(Comparator.comparingInt(stack ->
-                ((IRelicItem) stack.getItem()).getLevel(stack)));
+                ((IRelicItem) stack.getItem()).getRelicData(owner, stack).getLevelingData().getLevel()));
 
         int base = CompatConfig.COMMON.relicCatKillXp.get();
         int hpBonus = Math.min(20, Math.max(0, (int) (victim.getMaxHealth() / 15.0F)));
@@ -57,26 +57,26 @@ public final class RelicsCompat {
 
         ItemStack chosen = candidates.get(0);
         if (chosen.getItem() instanceof IRelicItem relic) {
-            relic.addExperience(owner, chosen, xp);
+            relic.getRelicData(owner, chosen).getLevelingData().addExperience(xp);
         }
     }
 
     private static List<ItemStack> collectEligibleRelics(ServerPlayer owner) {
         List<ItemStack> result = new ArrayList<>();
         for (ItemStack stack : EntityUtils.getEquippedRelics(owner)) {
-            if (isLevelableRelic(stack)) {
+            if (isLevelableRelic(owner, stack)) {
                 result.add(stack);
             }
         }
         // Also check held hands in case a Relic is held directly.
-        if (isLevelableRelic(owner.getMainHandItem())) result.add(owner.getMainHandItem());
-        if (isLevelableRelic(owner.getOffhandItem())) result.add(owner.getOffhandItem());
+        if (isLevelableRelic(owner, owner.getMainHandItem())) result.add(owner.getMainHandItem());
+        if (isLevelableRelic(owner, owner.getOffhandItem())) result.add(owner.getOffhandItem());
         return result;
     }
 
-    private static boolean isLevelableRelic(ItemStack stack) {
+    private static boolean isLevelableRelic(ServerPlayer owner, ItemStack stack) {
         if (stack.isEmpty() || !(stack.getItem() instanceof IRelicItem relic)) return false;
-        return !relic.isMaxLevel(stack);
+        return !relic.getRelicData(owner, stack).isMaxLevel();
     }
 
     private static TalentedCat resolveKillerCat(Entity attacker, Entity direct) {

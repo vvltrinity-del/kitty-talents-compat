@@ -7,7 +7,7 @@ import io.redspace.ironsspellbooks.api.events.SpellDamageEvent;
 import io.redspace.ironsspellbooks.api.events.SpellHealEvent;
 import io.redspace.ironsspellbooks.api.events.SpellOnCastEvent;
 import io.redspace.ironsspellbooks.api.magic.MagicData;
-import io.redspace.ironsspellbooks.api.util.UpdateClient;
+import io.redspace.ironsspellbooks.network.SyncManaPacket;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -16,10 +16,11 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
-import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.event.entity.living.LivingDeathEvent;
-import net.minecraftforge.eventbus.api.EventPriority;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.network.PacketDistributor;
+import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.bus.api.SubscribeEvent;
 
 import java.util.List;
 
@@ -34,7 +35,7 @@ public final class IronsSpellsCompat {
     private IronsSpellsCompat() {}
 
     public static void init() {
-        MinecraftForge.EVENT_BUS.register(IronsSpellsCompat.class);
+        NeoForge.EVENT_BUS.register(IronsSpellsCompat.class);
     }
 
     @SubscribeEvent(priority = EventPriority.HIGH)
@@ -118,7 +119,7 @@ public final class IronsSpellsCompat {
 
         float manaGain = Math.min(40.0F, 15.0F + (victim.getMaxHealth() * 0.25F));
         magicData.addMana(manaGain);
-        UpdateClient.SendManaUpdate(owner, magicData);
+        PacketDistributor.sendToPlayer(owner, new SyncManaPacket(magicData));
     }
 
     private static boolean isFriendlyCaster(TalentedCat cat, Entity caster) {

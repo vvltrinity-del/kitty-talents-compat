@@ -9,7 +9,7 @@ import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.block.LeavesBlock;
-import net.minecraft.world.level.pathfinder.BlockPathTypes;
+import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.level.pathfinder.WalkNodeEvaluator;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -69,7 +69,7 @@ public final class CatUtil {
     /** Vanilla's pet-teleport rule: a walkable floor that isn't leaves, and room for the cat. */
     private static boolean canStand(TalentedCat cat, BlockPos p) {
         var level = cat.level();
-        if (WalkNodeEvaluator.getBlockPathTypeStatic(level, p.mutable()) != BlockPathTypes.WALKABLE) return false;
+        if (WalkNodeEvaluator.getPathTypeStatic(cat, p) != PathType.WALKABLE) return false;
         if (level.getBlockState(p.below()).getBlock() instanceof LeavesBlock) return false;
         Vec3 shift = Vec3.atBottomCenterOf(p).subtract(cat.position());
         return level.noCollision(cat, cat.getBoundingBox().move(shift));

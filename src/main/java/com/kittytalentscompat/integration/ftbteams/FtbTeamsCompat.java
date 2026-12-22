@@ -14,12 +14,12 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.entity.EntityTypeTest;
-import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.event.entity.EntityJoinLevelEvent;
-import net.minecraftforge.event.entity.living.LivingAttackEvent;
-import net.minecraftforge.event.entity.living.LivingHurtEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.server.ServerLifecycleHooks;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
+import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.neoforge.server.ServerLifecycleHooks;
 
 import java.util.HashSet;
 import java.util.Set;
@@ -38,7 +38,7 @@ public final class FtbTeamsCompat {
     private FtbTeamsCompat() {}
 
     public static void init() {
-        MinecraftForge.EVENT_BUS.register(FtbTeamsCompat.class);
+        NeoForge.EVENT_BUS.register(FtbTeamsCompat.class);
         TeamEvent.PLAYER_JOINED_PARTY.register(e -> resyncAll());
         TeamEvent.PLAYER_LEFT_PARTY.register(e -> resyncAll());
         TeamEvent.PLAYER_CHANGED.register(e -> resyncAll());
@@ -100,7 +100,7 @@ public final class FtbTeamsCompat {
 
     /** Cats never hurt teammates or their pets (melee, area hits, bullets they fired). */
     @SubscribeEvent
-    public static void onAttack(LivingAttackEvent event) {
+    public static void onAttack(LivingIncomingDamageEvent event) {
         Entity src = event.getSource().getEntity();
         if (!(src instanceof TalentedCat cat) || cat.level().isClientSide || cat.getOwnerUUID() == null) return;
         UUID victim = sideOf(event.getEntity());
@@ -109,7 +109,8 @@ public final class FtbTeamsCompat {
 
     /** Cats near an attacked teammate go for the attacker. */
     @SubscribeEvent
-    public static void onPlayerHurt(LivingHurtEvent event) {
+    public static void onPlayerHurt(LivingIncomingDamageEvent event) {
+        if (!com.kittytalents.util.HurtTiming.lands(event)) return; // blocked or still in the hurt cooldown
         if (!(event.getEntity() instanceof ServerPlayer victim) || !(event.getSource().getEntity() instanceof LivingEntity attacker)) return;
         if (attacker == victim || attacker instanceof Player || attacker instanceof TalentedCat || !ready()) return;
         UUID attackerSide = sideOf(attacker);

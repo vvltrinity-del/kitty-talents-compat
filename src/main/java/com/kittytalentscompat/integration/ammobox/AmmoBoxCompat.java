@@ -13,10 +13,10 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.event.entity.living.LivingEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.ModList;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.tick.EntityTickEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.ModList;
 import top.theillusivec4.curios.api.CuriosApi;
 
 import java.util.ArrayList;
@@ -38,11 +38,11 @@ public final class AmmoBoxCompat {
     public static void init() {
         curiosLoaded = ModList.get().isLoaded("curios");
         appliedAmmoBoxLoaded = ModList.get().isLoaded("applied_ammo_box");
-        MinecraftForge.EVENT_BUS.register(AmmoBoxCompat.class);
+        NeoForge.EVENT_BUS.register(AmmoBoxCompat.class);
     }
 
     @SubscribeEvent
-    public static void onCatTick(LivingEvent.LivingTickEvent event) {
+    public static void onCatTick(EntityTickEvent.Post event) {
         if (!CompatConfig.COMMON.enableAmmoBoxResupply.get()) return;
         if (!(event.getEntity() instanceof TalentedCat cat)) return;
         if (cat.level().isClientSide || !cat.isTame() || !cat.isAlive()) return;
@@ -100,7 +100,7 @@ public final class AmmoBoxCompat {
         }
 
         if (totalPulled > 0) {
-            cat.playSound(SoundEvents.ARMOR_EQUIP_IRON, 0.35F, 1.55F);
+            cat.playSound(SoundEvents.ARMOR_EQUIP_IRON.value(), 0.35F, 1.55F);
         }
     }
 
@@ -177,7 +177,7 @@ public final class AmmoBoxCompat {
             ItemStack s = pouch.getItem(i);
             if (s.isEmpty()) {
                 space += maxStack;
-            } else if (ItemStack.isSameItemSameTags(s, sample) && s.getCount() < maxStack) {
+            } else if (ItemStack.isSameItemSameComponents(s, sample) && s.getCount() < maxStack) {
                 space += (maxStack - s.getCount());
             }
         }
@@ -192,7 +192,7 @@ public final class AmmoBoxCompat {
         // First merge into existing stacks
         for (int i = 0; i < pouch.getContainerSize() && remaining > 0; i++) {
             ItemStack s = pouch.getItem(i);
-            if (!s.isEmpty() && ItemStack.isSameItemSameTags(s, template) && s.getCount() < maxStack) {
+            if (!s.isEmpty() && ItemStack.isSameItemSameComponents(s, template) && s.getCount() < maxStack) {
                 int add = Math.min(remaining, maxStack - s.getCount());
                 s.grow(add);
                 remaining -= add;

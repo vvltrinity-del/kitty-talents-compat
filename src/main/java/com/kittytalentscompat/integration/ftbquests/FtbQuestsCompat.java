@@ -5,11 +5,11 @@ import dev.ftb.mods.ftbquests.quest.ServerQuestFile;
 import dev.ftb.mods.ftbquests.quest.TeamData;
 import dev.ftb.mods.ftbquests.quest.task.KillTask;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.common.util.FakePlayer;
-import net.minecraftforge.event.entity.living.LivingDeathEvent;
-import net.minecraftforge.eventbus.api.EventPriority;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.common.util.FakePlayer;
+import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.bus.api.SubscribeEvent;
 
 import java.util.List;
 
@@ -26,7 +26,7 @@ public final class FtbQuestsCompat {
     private static long cachedAt;
 
     public static void init() {
-        MinecraftForge.EVENT_BUS.register(FtbQuestsCompat.class);
+        NeoForge.EVENT_BUS.register(FtbQuestsCompat.class);
     }
 
     @SubscribeEvent(priority = EventPriority.LOW)

@@ -1,17 +1,17 @@
 package com.kittytalentscompat.config;
 
-import net.minecraftforge.common.ForgeConfigSpec;
+import net.neoforged.neoforge.common.ModConfigSpec;
 
 /**
  * Common configuration for Kitty Talents Compat 5.3 (config/kittytalentscompat-common.toml).
  * Every integration can be toggled individually and core numbers tuned cleanly.
  */
 public final class CompatConfig {
-    public static final ForgeConfigSpec SPEC;
+    public static final ModConfigSpec SPEC;
     public static final Common COMMON;
 
     static {
-        ForgeConfigSpec.Builder b = new ForgeConfigSpec.Builder();
+        ModConfigSpec.Builder b = new ModConfigSpec.Builder();
         COMMON = new Common(b);
         SPEC = b.build();
     }
@@ -20,43 +20,43 @@ public final class CompatConfig {
 
     public static final class Common {
         // Feature toggles
-        public final ForgeConfigSpec.BooleanValue enableTeleportFollow;
-        public final ForgeConfigSpec.BooleanValue enableCorpseGuard;
-        public final ForgeConfigSpec.BooleanValue enableApothecats;
-        public final ForgeConfigSpec.BooleanValue enableWildApothecats;
-        public final ForgeConfigSpec.BooleanValue enableApothecatBreeding;
-        public final ForgeConfigSpec.BooleanValue enableSophisticatedBackpacks;
-        public final ForgeConfigSpec.BooleanValue enableLootr;
-        public final ForgeConfigSpec.BooleanValue enableFtbTeams;
-        public final ForgeConfigSpec.BooleanValue enableFtbChunks;
-        public final ForgeConfigSpec.BooleanValue enableFtbQuests;
-        public final ForgeConfigSpec.BooleanValue enableCreateSeats;
-        public final ForgeConfigSpec.BooleanValue enableImmersiveAircraft;
-        public final ForgeConfigSpec.BooleanValue enableGateways;
-        public final ForgeConfigSpec.BooleanValue enableChampions;
-        public final ForgeConfigSpec.BooleanValue enableBossSlayer;
-        public final ForgeConfigSpec.BooleanValue enableArtifactsSlippers;
-        public final ForgeConfigSpec.BooleanValue enableTargetDummy;
-        public final ForgeConfigSpec.BooleanValue enablePuffishSkills;
-        public final ForgeConfigSpec.BooleanValue puffishCombatCategoriesOnly;
-        public final ForgeConfigSpec.BooleanValue enableRelics;
-        public final ForgeConfigSpec.BooleanValue enableAmmoBoxResupply;
-        public final ForgeConfigSpec.BooleanValue enableSophisticatedStorage;
-        public final ForgeConfigSpec.BooleanValue enableStorageSnacking;
-        public final ForgeConfigSpec.BooleanValue enableIronsSpellbooks;
-        public final ForgeConfigSpec.BooleanValue enableArsNouveau;
+        public final ModConfigSpec.BooleanValue enableTeleportFollow;
+        public final ModConfigSpec.BooleanValue enableCorpseGuard;
+        public final ModConfigSpec.BooleanValue enableApothecats;
+        public final ModConfigSpec.BooleanValue enableWildApothecats;
+        public final ModConfigSpec.BooleanValue enableApothecatBreeding;
+        public final ModConfigSpec.BooleanValue enableSophisticatedBackpacks;
+        public final ModConfigSpec.BooleanValue enableLootr;
+        public final ModConfigSpec.BooleanValue enableFtbTeams;
+        public final ModConfigSpec.BooleanValue enableFtbChunks;
+        public final ModConfigSpec.BooleanValue enableFtbQuests;
+        public final ModConfigSpec.BooleanValue enableCreateSeats;
+        public final ModConfigSpec.BooleanValue enableImmersiveAircraft;
+        public final ModConfigSpec.BooleanValue enableGateways;
+        public final ModConfigSpec.BooleanValue enableChampions;
+        public final ModConfigSpec.BooleanValue enableBossSlayer;
+        public final ModConfigSpec.BooleanValue enableArtifactsSlippers;
+        public final ModConfigSpec.BooleanValue enableTargetDummy;
+        public final ModConfigSpec.BooleanValue enablePuffishSkills;
+        public final ModConfigSpec.BooleanValue puffishCombatCategoriesOnly;
+        public final ModConfigSpec.BooleanValue enableRelics;
+        public final ModConfigSpec.BooleanValue enableAmmoBoxResupply;
+        public final ModConfigSpec.BooleanValue enableSophisticatedStorage;
+        public final ModConfigSpec.BooleanValue enableStorageSnacking;
+        public final ModConfigSpec.BooleanValue enableIronsSpellbooks;
+        public final ModConfigSpec.BooleanValue enableArsNouveau;
 
         // Tunables
-        public final ForgeConfigSpec.IntValue teleportJumpDistance;
-        public final ForgeConfigSpec.DoubleValue wildApothecatChance;
-        public final ForgeConfigSpec.DoubleValue breedingApothecatChance;
-        public final ForgeConfigSpec.IntValue bossSlayerXp;
-        public final ForgeConfigSpec.IntValue championXpPerTier;
-        public final ForgeConfigSpec.IntValue puffishCatKillXp;
-        public final ForgeConfigSpec.IntValue relicCatKillXp;
-        public final ForgeConfigSpec.IntValue ammoBoxResupplyRange;
+        public final ModConfigSpec.IntValue teleportJumpDistance;
+        public final ModConfigSpec.DoubleValue wildApothecatChance;
+        public final ModConfigSpec.DoubleValue breedingApothecatChance;
+        public final ModConfigSpec.IntValue bossSlayerXp;
+        public final ModConfigSpec.IntValue championXpPerTier;
+        public final ModConfigSpec.IntValue puffishCatKillXp;
+        public final ModConfigSpec.IntValue relicCatKillXp;
+        public final ModConfigSpec.IntValue ammoBoxResupplyRange;
 
-        Common(ForgeConfigSpec.Builder b) {
+        Common(ModConfigSpec.Builder b) {
             b.push("integrations");
             enableTeleportFollow = b.comment("Following cats teleport along with their owner on long same-dimension jumps.").define("teleportFollow", true);
             enableCorpseGuard = b.comment("Following cats stay and guard the spot where their owner died.").define("corpseGuard", true);
