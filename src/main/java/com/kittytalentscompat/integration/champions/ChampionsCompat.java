@@ -18,6 +18,7 @@ import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
+import top.theillusivec4.champions.api.ChampionsApi;
 import top.theillusivec4.champions.common.capability.ChampionCapability;
 import top.theillusivec4.champions.common.rank.Rank;
 
@@ -40,16 +41,45 @@ public final class ChampionsCompat {
 
     private static final Set<UUID> ALERTED = Collections.newSetFromMap(new ConcurrentHashMap<>());
 
+    private static java.util.function.ToIntFunction<LivingEntity> tiers;
+
+    /**
+     * Champions was rewritten between 2.1 and 20.1 and shares nothing with its old self but the name. Each side lives in
+     * a class of its own, because Java dies on the one that isn't installed as soon as it looks at it.
+     */
     public static void init() {
+        tiers = has("top.theillusivec4.champions.api.ChampionsApi") ? Rewritten::tier : Old::tier;
+        tiers.applyAsInt(null); // breaks now, where it only switches this off, and not on the first dead mob
         MinecraftForge.EVENT_BUS.register(ChampionsCompat.class);
     }
 
+    private static boolean has(String name) {
+        try {
+            Class.forName(name, false, ChampionsCompat.class.getClassLoader());
+            return true;
+        } catch (ClassNotFoundException e) {
+            return false;
+        }
+    }
+
+    /** 20.1 and later. */
+    private static final class Rewritten {
+        static int tier(LivingEntity entity) {
+            ChampionsApi api = ChampionsApi.get();
+            return entity == null || api == null ? 0 : api.getChampion(entity).map(c -> c.tier().level()).orElse(0);
+        }
+    }
+
+    /** Up to 2.1. */
+    private static final class Old {
+        static int tier(LivingEntity entity) {
+            if (entity == null) { ChampionCapability.class.getName(); return 0; }
+            return ChampionCapability.getCapability(entity).resolve().flatMap(c -> c.getServer().getRank()).map(Rank::getTier).orElse(0);
+        }
+    }
+
     private static int championTier(LivingEntity entity) {
-        return ChampionCapability.getCapability(entity)
-                .resolve()
-                .flatMap(c -> c.getServer().getRank())
-                .map(Rank::getTier)
-                .orElse(0);
+        return tiers.applyAsInt(entity);
     }
 
     @SubscribeEvent(priority = EventPriority.LOW)

@@ -151,7 +151,8 @@ dependencies {
     compileOnly fg.deobf("blank:gateways:1.20.1")
     compileOnly fg.deobf("blank:corpse:1.20.1")
     compileOnly fg.deobf("blank:immersive_aircraft:1.20.1")
-    compileOnly fg.deobf("blank:champions:1.20.1")
+    compileOnly fg.deobf("blank:champions:1.20.1") // 2.1.7
+    compileOnly fg.deobf("maven.modrinth:champions-unofficial:GwhzlxlG") // 20.1.1.6, rewritten: other classes
     compileOnly fg.deobf("blank:artifacts:1.20.1")
     compileOnly fg.deobf("blank:dummmmmmy:1.20.1")
     compileOnly fg.deobf("blank:tacz:1.20.1")
