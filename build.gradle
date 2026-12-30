@@ -130,7 +130,7 @@ dependencies {
     minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
 
     // Kitty Talents is required, so it is on the runtime classpath too (dev runs and GameTests load it).
-    implementation fg.deobf("blank:kittytalents:6.0.0")
+    implementation fg.deobf("blank:kittytalents:6.1.4")
 
     // Every other mod is optional: compile against it, but don't load it in dev runs. Each integration checks
     // ModList.isLoaded before touching its mod, so the dev GameTests run with Kitty Talents alone.
