@@ -70,24 +70,24 @@ public class KittyTalentsCompat {
             always("Boss Slayer", CompatConfig.COMMON.enableBossSlayer.get(), () -> BossSlayerCompat.init());
 
             // Lambdas, NEVER method references: a method reference loads its target class before ModList.isLoaded!
-            when("apotheosis", "Apothecats (Apotheosis)", CompatConfig.COMMON.enableApothecats.get(), () -> ApotheosisCompat.init());
-            when("sophisticatedbackpacks", "Sophisticated Backpacks", CompatConfig.COMMON.enableSophisticatedBackpacks.get(), () -> BackpackCompat.init());
-            when("sophisticatedstorage", "Sophisticated Storage", CompatConfig.COMMON.enableSophisticatedStorage.get(), () -> SophisticatedStorageCompat.init());
-            when("lootr", "Lootr", CompatConfig.COMMON.enableLootr.get(), () -> LootrCompat.init());
-            when("ftbteams", "FTB Teams", CompatConfig.COMMON.enableFtbTeams.get(), () -> FtbTeamsCompat.init());
-            when("ftbchunks", "FTB Chunks", CompatConfig.COMMON.enableFtbChunks.get(), () -> FtbChunksCompat.init());
-            when("ftbquests", "FTB Quests", CompatConfig.COMMON.enableFtbQuests.get(), () -> FtbQuestsCompat.init());
-            when("create", "Create Seats", CompatConfig.COMMON.enableCreateSeats.get(), () -> CreateSeatsCompat.init());
-            when("immersive_aircraft", "Immersive Aircraft", CompatConfig.COMMON.enableImmersiveAircraft.get(), () -> ImmersiveAircraftCompat.init());
-            when("gateways", "Gateways to Eternity", CompatConfig.COMMON.enableGateways.get(), () -> GatewaysCompat.init());
-            when("champions", "Champions", CompatConfig.COMMON.enableChampions.get(), () -> ChampionsCompat.init());
-            when("artifacts", "Artifacts (Kitty Slippers)", CompatConfig.COMMON.enableArtifactsSlippers.get(), () -> ArtifactsSlippersCompat.init());
-            when("dummmmmmy", "Target Dummy", CompatConfig.COMMON.enableTargetDummy.get(), () -> TargetDummyCompat.init());
-            when("puffish_skills", "Puffish's Skills", CompatConfig.COMMON.enablePuffishSkills.get(), () -> PuffishSkillsCompat.init());
-            when("relics", "Relics", CompatConfig.COMMON.enableRelics.get(), () -> RelicsCompat.init());
-            when("tacz", "Ammo Box Resupply (TaCZ / Applied / Curios)", CompatConfig.COMMON.enableAmmoBoxResupply.get(), () -> AmmoBoxCompat.init());
-            when("irons_spellbooks", "Iron's Spells 'n Spellbooks", CompatConfig.COMMON.enableIronsSpellbooks.get(), () -> IronsSpellsCompat.init());
-            when("ars_nouveau", "Ars Nouveau", CompatConfig.COMMON.enableArsNouveau.get(), () -> ArsNouveauCompat.init());
+            when("apotheosis", "Apothecats (Apotheosis)", CompatConfig.COMMON.enableApothecats.get(), "com.kittytalentscompat.integration.apotheosis.ApotheosisCompat", () -> ApotheosisCompat.init());
+            when("sophisticatedbackpacks", "Sophisticated Backpacks", CompatConfig.COMMON.enableSophisticatedBackpacks.get(), "com.kittytalentscompat.integration.backpacks.BackpackCompat", () -> BackpackCompat.init());
+            when("sophisticatedstorage", "Sophisticated Storage", CompatConfig.COMMON.enableSophisticatedStorage.get(), "com.kittytalentscompat.integration.storage.SophisticatedStorageCompat", () -> SophisticatedStorageCompat.init());
+            when("lootr", "Lootr", CompatConfig.COMMON.enableLootr.get(), "com.kittytalentscompat.integration.lootr.LootrCompat", () -> LootrCompat.init());
+            when("ftbteams", "FTB Teams", CompatConfig.COMMON.enableFtbTeams.get(), "com.kittytalentscompat.integration.ftbteams.FtbTeamsCompat", () -> FtbTeamsCompat.init());
+            when("ftbchunks", "FTB Chunks", CompatConfig.COMMON.enableFtbChunks.get(), "com.kittytalentscompat.integration.ftbchunks.FtbChunksCompat", () -> FtbChunksCompat.init());
+            when("ftbquests", "FTB Quests", CompatConfig.COMMON.enableFtbQuests.get(), "com.kittytalentscompat.integration.ftbquests.FtbQuestsCompat", () -> FtbQuestsCompat.init());
+            when("create", "Create Seats", CompatConfig.COMMON.enableCreateSeats.get(), "com.kittytalentscompat.integration.create.CreateSeatsCompat", () -> CreateSeatsCompat.init());
+            when("immersive_aircraft", "Immersive Aircraft", CompatConfig.COMMON.enableImmersiveAircraft.get(), "com.kittytalentscompat.integration.aircraft.ImmersiveAircraftCompat", () -> ImmersiveAircraftCompat.init());
+            when("gateways", "Gateways to Eternity", CompatConfig.COMMON.enableGateways.get(), "com.kittytalentscompat.integration.gateways.GatewaysCompat", () -> GatewaysCompat.init());
+            when("champions", "Champions", CompatConfig.COMMON.enableChampions.get(), "com.kittytalentscompat.integration.champions.ChampionsCompat", () -> ChampionsCompat.init());
+            when("artifacts", "Artifacts (Kitty Slippers)", CompatConfig.COMMON.enableArtifactsSlippers.get(), "com.kittytalentscompat.integration.artifacts.ArtifactsSlippersCompat", () -> ArtifactsSlippersCompat.init());
+            when("dummmmmmy", "Target Dummy", CompatConfig.COMMON.enableTargetDummy.get(), "com.kittytalentscompat.integration.dummy.TargetDummyCompat", () -> TargetDummyCompat.init());
+            when("puffish_skills", "Puffish's Skills", CompatConfig.COMMON.enablePuffishSkills.get(), "com.kittytalentscompat.integration.puffish.PuffishSkillsCompat", () -> PuffishSkillsCompat.init());
+            when("relics", "Relics", CompatConfig.COMMON.enableRelics.get(), "com.kittytalentscompat.integration.relics.RelicsCompat", () -> RelicsCompat.init());
+            when("tacz", "Ammo Box Resupply (TaCZ / Applied / Curios)", CompatConfig.COMMON.enableAmmoBoxResupply.get(), "com.kittytalentscompat.integration.ammobox.AmmoBoxCompat", () -> AmmoBoxCompat.init());
+            when("irons_spellbooks", "Iron's Spells 'n Spellbooks", CompatConfig.COMMON.enableIronsSpellbooks.get(), "com.kittytalentscompat.integration.irons.IronsSpellsCompat", () -> IronsSpellsCompat.init());
+            when("ars_nouveau", "Ars Nouveau", CompatConfig.COMMON.enableArsNouveau.get(), "com.kittytalentscompat.integration.arsnouveau.ArsNouveauCompat", () -> ArsNouveauCompat.init());
         });
     }
 
@@ -106,7 +106,7 @@ public class KittyTalentsCompat {
         }
     }
 
-    private static void when(String modId, String name, boolean enabled, Runnable init) {
+    private static void when(String modId, String name, boolean enabled, String bridge, Runnable init) {
         if (!ModList.get().isLoaded(modId)) {
             STATUS.put(name, "MOD NOT INSTALLED");
             return;
@@ -116,6 +116,7 @@ public class KittyTalentsCompat {
             return;
         }
         try {
+            com.kittytalentscompat.util.BridgeCheck.verify(bridge);
             init.run();
             STATUS.put(name, "ON");
             LOGGER.info("[KittyTalentsCompat] {} integration on", name);
