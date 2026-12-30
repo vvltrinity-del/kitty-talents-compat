@@ -1,5 +1,9 @@
 # Kitty Talents Compat changelog
 
+## 6.0.1
+
+- **Fixed a crash with Iron's Spells 'n Spellbooks 3.15 and newer:** the first time a cat killed something near its owner, the server crashed.
+
 ## 6.0.0
 
 > Minecraft Forge 1.20.1 · Needs Kitty Talents 6.0.0 or newer. Update the server and every client together.

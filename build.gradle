@@ -74,6 +74,10 @@ minecraft {
             // Please read: https://stackoverflow.com/questions/2031163/when-to-use-the-different-log-levels
             property 'forge.logging.console.level', 'debug'
 
+            // Other mods' mixins are written for the shipped game's names; this translates them for dev runs.
+            property 'mixin.env.remapRefMap', 'true'
+            property 'mixin.env.refMapRemappingFile', "${projectDir}/build/createSrgToMcp/output.srg"
+
             mods {
                 "${mod_id}" {
                     source sourceSets.main
@@ -115,6 +119,11 @@ repositories {
     flatDir {
         dir 'libs'
     }
+    maven {
+        name = 'Modrinth'
+        url = 'https://api.modrinth.com/maven'
+        content { includeGroup 'maven.modrinth' }
+    }
 }
 
 dependencies {
@@ -153,6 +162,12 @@ dependencies {
     compileOnly fg.deobf("blank:relics:1.20.1")
     compileOnly fg.deobf("blank:sophisticatedstorage:1.20.1")
     compileOnly fg.deobf("blank:irons_spellbooks:1.20.1")
+    // -PwithIrons=<Modrinth version id>: load that Iron's Spells in dev runs (K26TSnWZ = 3.4.0.11, 4GspUk0R = 3.16.5).
+    // Its internals move between versions, so test an old and a new one.
+    if (project.hasProperty('withIrons')) {
+        ["irons-spells-n-spellbooks:${project.property('withIrons')}", 'irons-lib:uj5RMnom', 'geckolib:l8N3pwg6',
+         'curios:IPQlZkz1', 'playeranimator:xe2EVE6q', 'caelus:mRry0DgY'].each { runtimeOnly fg.deobf("maven.modrinth:${it}") }
+    }
     compileOnly fg.deobf("blank:ars_nouveau:1.20.1")
 }
 
