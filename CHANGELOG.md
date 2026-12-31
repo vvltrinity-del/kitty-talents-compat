@@ -2,10 +2,14 @@
 
 ## 6.0.1
 
+> Minecraft Forge 1.20.1 · Needs Kitty Talents 6.0.0 or newer. Update the server and every client together.
+
 - **Fixed a crash with Iron's Spells 'n Spellbooks 3.15 and newer:** the first time a cat killed something near its owner, the server crashed.
 - **Fixed a crash with Champions 20.1:** the game crashed as soon as any mob died. Old and new Champions both work now.
 - A bridge to a mod whose classes have changed is switched off when the game starts, with a line in the log, instead of crashing
   the game later.
+- **Loot goes to your backpack first:** with Kitty Talents 6.1.4, loot a cat picks up goes into the Sophisticated Backpack you wear if
+  it already holds that item.
 
 ## 6.0.0
 
