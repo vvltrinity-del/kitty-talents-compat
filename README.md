@@ -32,7 +32,7 @@ Requires **Kitty Talents 6.0.0** or newer. Put the jar in `mods` on the server a
 ## Build
 1. Put the compile-time jars listed in [libs/README.md](libs/README.md) into `libs/`.
 2. With Java 17: `./gradlew build` (Windows: `gradlew.bat build`).
-3. The mod jar is `build/libs/kittytalentscompat-6.0.0.jar`.
+3. The mod jar is `build/libs/kittytalentscompat-6.0.1.jar`.
 4. GameTests: `./gradlew runGameTestServer`, look for `All N required tests passed :)`.
 
 ## License

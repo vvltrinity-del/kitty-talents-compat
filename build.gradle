@@ -74,6 +74,10 @@ minecraft {
             // Please read: https://stackoverflow.com/questions/2031163/when-to-use-the-different-log-levels
             property 'forge.logging.console.level', 'debug'
 
+            // Other mods' mixins are written for the shipped game's names; this translates them for dev runs.
+            property 'mixin.env.remapRefMap', 'true'
+            property 'mixin.env.refMapRemappingFile', "${projectDir}/build/createSrgToMcp/output.srg"
+
             mods {
                 "${mod_id}" {
                     source sourceSets.main
@@ -115,13 +119,18 @@ repositories {
     flatDir {
         dir 'libs'
     }
+    maven {
+        name = 'Modrinth'
+        url = 'https://api.modrinth.com/maven'
+        content { includeGroup 'maven.modrinth' }
+    }
 }
 
 dependencies {
     minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
 
     // Kitty Talents is required, so it is on the runtime classpath too (dev runs and GameTests load it).
-    implementation fg.deobf("blank:kittytalents:6.0.0")
+    implementation fg.deobf("blank:kittytalents:6.1.4")
 
     // Every other mod is optional: compile against it, but don't load it in dev runs. Each integration checks
     // ModList.isLoaded before touching its mod, so the dev GameTests run with Kitty Talents alone.
@@ -142,7 +151,8 @@ dependencies {
     compileOnly fg.deobf("blank:gateways:1.20.1")
     compileOnly fg.deobf("blank:corpse:1.20.1")
     compileOnly fg.deobf("blank:immersive_aircraft:1.20.1")
-    compileOnly fg.deobf("blank:champions:1.20.1")
+    compileOnly fg.deobf("blank:champions:1.20.1") // 2.1.7
+    compileOnly fg.deobf("maven.modrinth:champions-unofficial:GwhzlxlG") // 20.1.1.6, rewritten: other classes
     compileOnly fg.deobf("blank:artifacts:1.20.1")
     compileOnly fg.deobf("blank:dummmmmmy:1.20.1")
     compileOnly fg.deobf("blank:tacz:1.20.1")
@@ -153,6 +163,12 @@ dependencies {
     compileOnly fg.deobf("blank:relics:1.20.1")
     compileOnly fg.deobf("blank:sophisticatedstorage:1.20.1")
     compileOnly fg.deobf("blank:irons_spellbooks:1.20.1")
+    // -PwithIrons=<Modrinth version id>: load that Iron's Spells in dev runs (K26TSnWZ = 3.4.0.11, 4GspUk0R = 3.16.5).
+    // Its internals move between versions, so test an old and a new one.
+    if (project.hasProperty('withIrons')) {
+        ["irons-spells-n-spellbooks:${project.property('withIrons')}", 'irons-lib:uj5RMnom', 'geckolib:l8N3pwg6',
+         'curios:IPQlZkz1', 'playeranimator:xe2EVE6q', 'caelus:mRry0DgY'].each { runtimeOnly fg.deobf("maven.modrinth:${it}") }
+    }
     compileOnly fg.deobf("blank:ars_nouveau:1.20.1")
 }
 

@@ -2,12 +2,12 @@ package com.kittytalentscompat.integration.irons;
 
 import com.kittytalents.entity.TalentedCat;
 import com.kittytalents.talent.Talents;
+import com.kittytalentscompat.KittyTalentsCompat;
 import com.kittytalentscompat.config.CompatConfig;
 import io.redspace.ironsspellbooks.api.events.SpellDamageEvent;
 import io.redspace.ironsspellbooks.api.events.SpellHealEvent;
 import io.redspace.ironsspellbooks.api.events.SpellOnCastEvent;
 import io.redspace.ironsspellbooks.api.magic.MagicData;
-import io.redspace.ironsspellbooks.api.util.UpdateClient;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -21,6 +21,8 @@ import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 
+import java.lang.reflect.Constructor;
+import java.lang.reflect.Method;
 import java.util.List;
 
 /**
@@ -118,8 +120,43 @@ public final class IronsSpellsCompat {
 
         float manaGain = Math.min(40.0F, 15.0F + (victim.getMaxHealth() * 0.25F));
         magicData.addMana(manaGain);
-        UpdateClient.SendManaUpdate(owner, magicData);
+        sendMana(owner, magicData);
     }
+
+    /**
+     * Shows the new mana on the owner's screen. Iron's Spells 3.15 threw out UpdateClient, the class that did this up to
+     * 3.4, and naming it here crashed the server on a cat's first kill. So: look up whichever one this version has, by
+     * name, like an animal. If a later version moves it again, the mana bar is late until the next regen, nothing worse.
+     */
+    private static void sendMana(ServerPlayer owner, MagicData magicData) {
+        if (!manaLookedUp) {
+            manaLookedUp = true;
+            try {
+                try {
+                    manaSend = Class.forName("io.redspace.ironsspellbooks.api.util.UpdateClient")
+                            .getMethod("SendManaUpdate", ServerPlayer.class, MagicData.class);
+                } catch (ClassNotFoundException newer) {
+                    manaPacket = Class.forName("io.redspace.ironsspellbooks.network.SyncManaPacket").getConstructor(MagicData.class);
+                    manaSend = Class.forName("io.redspace.ironsspellbooks.setup.PacketDistributor")
+                            .getMethod("sendToPlayer", ServerPlayer.class, Object.class);
+                }
+            } catch (ReflectiveOperationException | LinkageError e) {
+                KittyTalentsCompat.LOGGER.warn("[KittyTalentsCompat] This Iron's Spells version syncs mana in a way we don't know: {}", e.toString());
+            }
+        }
+        if (manaSend == null) return;
+        try {
+            manaSend.invoke(null, owner, manaPacket == null ? magicData : manaPacket.newInstance(magicData));
+        } catch (ReflectiveOperationException e) {
+            manaSend = null;
+            KittyTalentsCompat.LOGGER.warn("[KittyTalentsCompat] Could not sync mana to Iron's Spells, not trying again", e);
+        }
+    }
+
+    private static boolean manaLookedUp;
+    private static Method manaSend;
+    /** Set on 3.15 and later only, where the mana goes out as a packet object. */
+    private static Constructor<?> manaPacket;
 
     private static boolean isFriendlyCaster(TalentedCat cat, Entity caster) {
         if (caster instanceof Player player) {
