@@ -1,5 +1,15 @@
 # Kitty Talents Compat changelog
 
+## 6.0.1
+
+> Minecraft 1.21.1, NeoForge 21.1 · Needs Kitty Talents 6.1.1 or newer. Update the server and every client together.
+
+- **First version for Minecraft 1.21.1.** It has the same bridges as the 1.20.1 version.
+- A bridge to a mod whose classes have changed is switched off when the game starts, with a line in the log, instead of crashing
+  the game later.
+- **Loot goes to your backpack first:** with Kitty Talents 6.1.4, loot a cat picks up goes into the Sophisticated Backpack you wear if
+  it already holds that item.
+
 ## 6.0.0
 
 > Minecraft Forge 1.20.1 · Needs Kitty Talents 6.0.0 or newer. Update the server and every client together.

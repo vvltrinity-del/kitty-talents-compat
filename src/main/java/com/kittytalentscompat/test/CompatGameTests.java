@@ -37,7 +37,7 @@ import java.util.UUID;
 @PrefixGameTestTemplate(false)
 public class CompatGameTests {
 
-    private static TestPlayer joinOwner(GameTestHelper h, BlockPos rel) {
+    static TestPlayer joinOwner(GameTestHelper h, BlockPos rel) {
         TestPlayer fp = TestPlayer.create(h.getLevel(), new GameProfile(UUID.randomUUID(), "ktc_owner_" + System.nanoTime() % 100000));
         BlockPos at = h.absolutePos(rel);
         fp.moveTo(at.getX() + 0.5D, at.getY(), at.getZ() + 0.5D);
@@ -45,11 +45,11 @@ public class CompatGameTests {
         return fp;
     }
 
-    private static void leave(GameTestHelper h, ServerPlayer fp) {
+    static void leave(GameTestHelper h, ServerPlayer fp) {
         h.getLevel().removePlayerImmediately(fp, Entity.RemovalReason.DISCARDED);
     }
 
-    private static TalentedCat cat(GameTestHelper h, BlockPos rel, TestPlayer owner, CatMode mode, boolean sitting) {
+    static TalentedCat cat(GameTestHelper h, BlockPos rel, TestPlayer owner, CatMode mode, boolean sitting) {
         TalentedCat c = h.spawn(ModEntities.TALENTED_CAT.get(), rel);
         c.tame(owner);
         c.setCatMode(mode);
@@ -239,6 +239,13 @@ public class CompatGameTests {
                 "Player custom name must survive ascension/reroll, got: " + (c.getCustomName() != null ? c.getCustomName().getString() : "null"));
         h.assertFalse(com.kittytalentscompat.util.CatUtil.peek(c).getBoolean("autoApothicName"),
                 "autoApothicName flag should be cleared once player renames the cat");
+        h.succeed();
+    }
+
+    /** Needs Iron's Spells in the mods folder: every hook of the bridge runs against the real mod (see IronsSpellsChecks). */
+    @GameTest(template = "empty", timeoutTicks = 40)
+    public static void testIronsSpellsBridge(GameTestHelper h) {
+        if (net.neoforged.fml.ModList.get().isLoaded("irons_spellbooks")) IronsSpellsChecks.run(h);
         h.succeed();
     }
 }
